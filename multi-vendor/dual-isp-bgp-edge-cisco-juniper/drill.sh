@@ -24,5 +24,9 @@ docker exec $L-PC1 pkill -f "ping -D -i 0.2 198.51.100.10"
 sleep 1
 docker cp $L-PC1:/tmp/drill.log $D/ping.log
 echo "PING_STOPPED $(date -u +%FT%T.%N)" >> $D/events.txt
-# the longest gap between two replies, in seconds
-awk -F'[][]' '/bytes from/{t=$2; if(p && t-p>g) g=t-p; p=t} END{printf "longest gap: %.2f s\n", g}' $D/ping.log | tee -a $D/events.txt
+# the longest gap between two replies, in seconds; no recovery within 400 s is reported as such, never as a gap
+if grep -q REPLIES_RESUMED_SEEN $D/events.txt; then
+  awk -F'[][]' '/bytes from/{t=$2; if(p && t-p>g) g=t-p; p=t} END{printf "longest gap: %.2f s\n", g}' $D/ping.log | tee -a $D/events.txt
+else
+  echo "NO RECOVERY: no reply over ISP B within 400 s of the cut (the outage is at least that long)" | tee -a $D/events.txt
+fi
