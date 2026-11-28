@@ -1,0 +1,69 @@
+name: dual-isp-bgp-edge
+topology:
+  nodes:
+    ISPA:
+      kind: frr
+      image: ghcr.io/netpilot-labs/frr:containerlab-10.7.1-np3
+      link-apply-mode: live
+      exec:
+      - ip link set dev eth1 mtu 1500
+      - ip link set dev eth2 mtu 1500
+      startup-config: configs/ISPA.txt.partial
+      enforce-startup-config: true
+    ISPB:
+      kind: frr
+      image: ghcr.io/netpilot-labs/frr:containerlab-10.7.1-np3
+      link-apply-mode: live
+      exec:
+      - ip link set dev eth1 mtu 1500
+      - ip link set dev eth2 mtu 1500
+      startup-config: configs/ISPB.txt.partial
+      enforce-startup-config: true
+    INET:
+      kind: frr
+      image: ghcr.io/netpilot-labs/frr:containerlab-10.7.1-np3
+      link-apply-mode: live
+      exec:
+      - ip link set dev eth1 mtu 1500
+      - ip link set dev eth2 mtu 1500
+      - ip link set dev eth3 mtu 1500
+      startup-config: configs/INET.txt.partial
+      enforce-startup-config: true
+    EDGE-CSCO:
+      kind: cisco_iol
+      image: vrnetlab/cisco_iol:17.12.1
+      startup-config: configs/EDGE-CSCO.txt.partial
+    EDGE-JNPR:
+      kind: juniper_vjunosrouter
+      image: vrnetlab/juniper_vjunos-router:26.2R1.7
+      startup-config: configs/EDGE-JNPR.txt.partial
+    CORE:
+      kind: arista_ceos
+      image: ceos:4.36.1F
+      startup-config: configs/CORE.txt.partial
+    SRV:
+      kind: linux
+      image: ghcr.io/srl-labs/network-multitool:latest
+      exec:
+      - ip link set eth1 mtu 1500
+      - ip addr add 198.51.100.10/24 dev eth1
+      - ip route add 192.0.2.0/24 via 198.51.100.1
+      - ip route add 100.64.0.0/16 via 198.51.100.1
+    PC1:
+      kind: linux
+      image: ghcr.io/srl-labs/network-multitool:latest
+      exec:
+      - ip link set eth1 mtu 1500
+      - ip addr add 192.0.2.10/24 dev eth1
+      - ip route add 198.51.100.0/24 via 192.0.2.1
+      - ip route add 100.64.0.0/16 via 192.0.2.1
+  links:
+    - endpoints: ["EDGE-CSCO:Ethernet0/1", "ISPA:eth1"]
+    - endpoints: ["EDGE-JNPR:ge-0/0/0", "ISPB:eth1"]
+    - endpoints: ["ISPA:eth2", "INET:eth1"]
+    - endpoints: ["ISPB:eth2", "INET:eth2"]
+    - endpoints: ["INET:eth3", "SRV:eth1"]
+    - endpoints: ["EDGE-CSCO:Ethernet0/2", "CORE:eth1_1"]
+    - endpoints: ["EDGE-JNPR:ge-0/0/1", "CORE:eth1_2"]
+    - endpoints: ["EDGE-CSCO:Ethernet0/3", "EDGE-JNPR:ge-0/0/2"]
+    - endpoints: ["CORE:eth1_3", "PC1:eth1"]

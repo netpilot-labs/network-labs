@@ -1,0 +1,47 @@
+hostname ISPB
+log file /tmp/frr.log informational
+log timestamp precision 3
+!
+interface eth1
+ description to customer EDGE-JNPR
+ ip address 100.64.2.1/30
+exit
+!
+interface eth2
+ description to INET
+ ip address 100.64.12.2/30
+exit
+!
+bfd
+ profile CUST
+  transmit-interval 300
+  receive-interval 300
+  detect-multiplier 3
+ exit
+exit
+!
+router bgp 64510
+ bgp router-id 100.64.12.2
+ bgp log-neighbor-changes
+ timers bgp 60 180
+ neighbor 100.64.2.2 remote-as 65010
+ neighbor 100.64.2.2 description CUST-AS65010
+ neighbor 100.64.2.2 bfd
+ neighbor 100.64.2.2 bfd profile CUST
+ neighbor 100.64.12.1 remote-as 64999
+ neighbor 100.64.12.1 description INET
+ !
+ address-family ipv4 unicast
+  neighbor 100.64.2.2 soft-reconfiguration inbound
+  neighbor 100.64.2.2 route-map ALLOW in
+  neighbor 100.64.2.2 route-map ALLOW out
+  neighbor 100.64.12.1 soft-reconfiguration inbound
+  neighbor 100.64.12.1 route-map ALLOW in
+  neighbor 100.64.12.1 route-map ALLOW out
+ exit-address-family
+exit
+!
+route-map ALLOW permit 10
+exit
+!
+

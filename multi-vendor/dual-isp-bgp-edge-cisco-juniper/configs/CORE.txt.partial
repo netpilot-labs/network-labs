@@ -1,0 +1,45 @@
+hostname CORE
+!
+username admin privilege 15 role network-admin secret <set-a-password>
+!
+ip routing
+!
+interface Ethernet1/1
+ description to EDGE-CSCO Et0/2
+ no switchport
+ ip address 10.0.1.2/30
+ ip ospf network point-to-point
+!
+interface Ethernet1/2
+ description to EDGE-JNPR ge-0/0/1
+ no switchport
+ ip address 10.0.2.2/30
+ ip ospf network point-to-point
+!
+interface Ethernet1/3
+ description USER LAN
+ no switchport
+ ip address 192.0.2.1/24
+!
+interface Loopback0
+ ip address 10.255.0.3/32
+!
+router ospf 1
+ router-id 10.255.0.3
+ passive-interface Loopback0
+ network 10.0.1.0/30 area 0.0.0.0
+ network 10.0.2.0/30 area 0.0.0.0
+ network 10.255.0.3/32 area 0.0.0.0
+!
+router bgp 65010
+ router-id 10.255.0.3
+ neighbor 10.255.0.1 remote-as 65010
+ neighbor 10.255.0.1 update-source Loopback0
+ neighbor 10.255.0.1 description iBGP EDGE-CSCO
+ neighbor 10.255.0.2 remote-as 65010
+ neighbor 10.255.0.2 update-source Loopback0
+ neighbor 10.255.0.2 description iBGP EDGE-JNPR
+ network 192.0.2.0/24
+!
+end
+

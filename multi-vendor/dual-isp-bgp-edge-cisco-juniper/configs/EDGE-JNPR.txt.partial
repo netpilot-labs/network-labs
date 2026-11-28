@@ -1,0 +1,112 @@
+system {
+    host-name EDGE-JNPR;
+}
+interfaces {
+    ge-0/0/0 {
+        description "ISP B circuit (backup)";
+        unit 0 {
+            family inet {
+                address 100.64.2.2/30;
+            }
+        }
+    }
+    ge-0/0/1 {
+        description "to CORE Et1/2";
+        unit 0 {
+            family inet {
+                address 10.0.2.1/30;
+            }
+        }
+    }
+    ge-0/0/2 {
+        description "to EDGE-CSCO Et0/3";
+        unit 0 {
+            family inet {
+                address 10.0.12.2/30;
+            }
+        }
+    }
+    lo0 {
+        unit 0 {
+            family inet {
+                address 10.255.0.2/32;
+            }
+        }
+    }
+}
+routing-options {
+    router-id 10.255.0.2;
+    autonomous-system 65010;
+}
+protocols {
+    ospf {
+        area 0.0.0.0 {
+            interface ge-0/0/1.0 {
+                interface-type p2p;
+            }
+            interface ge-0/0/2.0 {
+                interface-type p2p;
+            }
+            interface lo0.0 {
+                passive;
+            }
+        }
+    }
+    bgp {
+        log-updown;
+        group ISP-B {
+            type external;
+            peer-as 64510;
+            import ISPB-IN;
+            export ISPB-OUT;
+            neighbor 100.64.2.1;
+            bfd-liveness-detection {
+                minimum-interval 300;
+                multiplier 3;
+            }
+        }
+        group IBGP {
+            type internal;
+            local-address 10.255.0.2;
+            export NEXT-HOP-SELF;
+            neighbor 10.255.0.1;
+            neighbor 10.255.0.3;
+        }
+    }
+}
+policy-options {
+    prefix-list OUR-PREFIXES {
+        192.0.2.0/24;
+    }
+    policy-statement ISPB-IN {
+        term BACKUP {
+            then {
+                local-preference 100;
+                accept;
+            }
+        }
+    }
+    policy-statement ISPB-OUT {
+        term OURS {
+            from {
+                prefix-list OUR-PREFIXES;
+            }
+            then {
+                as-path-prepend "65010 65010 65010";
+                accept;
+            }
+        }
+        term REST {
+            then reject;
+        }
+    }
+    policy-statement NEXT-HOP-SELF {
+        term EBGP {
+            from protocol bgp;
+            then {
+                next-hop self;
+            }
+        }
+    }
+}
+

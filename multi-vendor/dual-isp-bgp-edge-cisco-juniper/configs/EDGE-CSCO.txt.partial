@@ -1,0 +1,65 @@
+hostname EDGE-CSCO
+!
+interface Loopback0
+ ip address 10.255.0.1 255.255.255.255
+!
+interface Ethernet0/1
+ description ISP A circuit (primary)
+ ip address 100.64.1.2 255.255.255.252
+ bfd interval 300 min_rx 300 multiplier 3
+ no bfd echo
+ no shutdown
+!
+interface Ethernet0/2
+ description to CORE Et1/1
+ ip address 10.0.1.1 255.255.255.252
+ ip ospf network point-to-point
+ no shutdown
+!
+interface Ethernet0/3
+ description to EDGE-JNPR ge-0/0/2
+ ip address 10.0.12.1 255.255.255.252
+ ip ospf network point-to-point
+ no shutdown
+!
+router ospf 1
+ router-id 10.255.0.1
+ passive-interface Loopback0
+ network 10.0.1.0 0.0.0.3 area 0
+ network 10.0.12.0 0.0.0.3 area 0
+ network 10.255.0.1 0.0.0.0 area 0
+!
+ip prefix-list OUR-PREFIXES seq 5 permit 192.0.2.0/24
+!
+route-map ISPA-IN permit 10
+ description ISP A is primary outbound
+ set local-preference 200
+!
+route-map ISPA-OUT permit 10
+ match ip address prefix-list OUR-PREFIXES
+!
+router bgp 65010
+ bgp router-id 10.255.0.1
+ bgp log-neighbor-changes
+ neighbor 100.64.1.1 remote-as 64500
+ neighbor 100.64.1.1 description ISP-A
+ neighbor 100.64.1.1 fall-over bfd
+ neighbor 10.255.0.2 remote-as 65010
+ neighbor 10.255.0.2 description iBGP EDGE-JNPR
+ neighbor 10.255.0.2 update-source Loopback0
+ neighbor 10.255.0.3 remote-as 65010
+ neighbor 10.255.0.3 description iBGP CORE
+ neighbor 10.255.0.3 update-source Loopback0
+ !
+ address-family ipv4
+  neighbor 100.64.1.1 activate
+  neighbor 100.64.1.1 route-map ISPA-IN in
+  neighbor 100.64.1.1 route-map ISPA-OUT out
+  neighbor 10.255.0.2 activate
+  neighbor 10.255.0.2 next-hop-self
+  neighbor 10.255.0.3 activate
+  neighbor 10.255.0.3 next-hop-self
+ exit-address-family
+!
+end
+
