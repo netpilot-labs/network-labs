@@ -7,11 +7,11 @@ D=./runs/$1
 mkdir -p $D; : > $D/events.txt
 docker exec $L-PC1 sh -c 'rm -f /tmp/drill.log; nohup ping -D -i 0.2 198.51.100.10 > /tmp/drill.log 2>&1 &'
 sleep 10
-CUT=$(date +%s.%N); echo "CUT_START $(date -u +%FT%T.%N)" >> $D/events.txt
+echo "CUT_START $(date -u +%FT%T.%N)" >> $D/events.txt
 sudo containerlab tools netem set -n $L-EDGE-CSCO -i eth1 --loss 100 >> $D/events.txt 2>&1
 sudo containerlab tools netem set -n $L-ISPA -i eth1 --loss 100 >> $D/events.txt 2>&1
-echo "CUT_DONE $(date -u +%FT%T.%N)" >> $D/events.txt
-# recovered once a reply stamped more than 0.6 s after the cut has arrived (read from the ping log's own timestamps)
+CUT=$(date +%s.%N); echo "CUT_DONE $(date -u +%FT%T.%N)" >> $D/events.txt
+# recovered once a reply stamped more than 0.6 s after both loss rules are in place has arrived (read from the ping log's own timestamps)
 start=$(date +%s)
 while [ $(( $(date +%s) - start )) -lt 400 ]; do
   sleep 1
