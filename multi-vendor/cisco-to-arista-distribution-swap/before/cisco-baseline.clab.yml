@@ -1,0 +1,44 @@
+name: cisco-baseline
+topology:
+  nodes:
+    CORE:
+      kind: cisco_iol
+      image: vrnetlab/cisco_iol:17.12.1
+      startup-config: configs/CORE.txt.partial
+    DIST1:
+      kind: cisco_iol
+      image: vrnetlab/cisco_iol:L2-17.12.1
+      type: L2
+      startup-config: configs/DIST1.txt.partial
+    DIST2:
+      kind: cisco_iol
+      image: vrnetlab/cisco_iol:L2-17.12.1
+      type: L2
+      startup-config: configs/DIST2.txt.partial
+    ACC1:
+      kind: cisco_iol
+      image: vrnetlab/cisco_iol:L2-17.12.1
+      type: L2
+      startup-config: configs/ACC1.txt.partial
+    USER1:
+      kind: linux
+      image: ghcr.io/srl-labs/network-multitool:latest
+      exec:
+      - ip link set eth1 mtu 1500
+      - ip addr add 10.10.10.10/24 dev eth1
+      - ip route add 10.0.0.0/8 via 10.10.10.1
+    SRV1:
+      kind: linux
+      image: ghcr.io/srl-labs/network-multitool:latest
+      exec:
+      - ip link set eth1 mtu 1500
+      - ip addr add 10.20.20.10/24 dev eth1
+      - ip route add 10.0.0.0/8 via 10.20.20.1
+  links:
+    - endpoints: ["CORE:Ethernet0/1", "DIST1:Ethernet0/1"]
+    - endpoints: ["CORE:Ethernet0/2", "DIST2:Ethernet0/1"]
+    - endpoints: ["DIST1:Ethernet0/2", "ACC1:Ethernet0/1"]
+    - endpoints: ["DIST2:Ethernet0/2", "ACC1:Ethernet0/2"]
+    - endpoints: ["DIST1:Ethernet0/3", "DIST2:Ethernet0/3"]
+    - endpoints: ["ACC1:Ethernet0/3", "USER1:eth1"]
+    - endpoints: ["ACC1:Ethernet1/0", "SRV1:eth1"]

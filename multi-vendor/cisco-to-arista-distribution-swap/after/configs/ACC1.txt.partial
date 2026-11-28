@@ -1,0 +1,39 @@
+hostname ACC1
+!
+vtp mode transparent
+spanning-tree mode rapid-pvst
+!
+vlan 10
+ name USERS
+vlan 20
+ name SERVERS
+!
+interface Ethernet0/1
+ description trunk to DIST1 Et0/2
+ switchport trunk encapsulation dot1q
+ switchport trunk allowed vlan 10,20
+ switchport mode trunk
+ no shutdown
+!
+interface Ethernet0/2
+ description trunk to DIST2 Et0/2
+ switchport trunk encapsulation dot1q
+ switchport trunk allowed vlan 10,20
+ switchport mode trunk
+ no shutdown
+!
+interface Ethernet0/3
+ description USER1
+ switchport mode access
+ switchport access vlan 10
+ spanning-tree portfast
+ no shutdown
+!
+interface Ethernet1/0
+ description SRV1
+ switchport mode access
+ switchport access vlan 20
+ spanning-tree portfast
+ no shutdown
+!
+end

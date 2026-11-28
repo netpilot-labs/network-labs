@@ -1,0 +1,25 @@
+hostname CORE
+!
+interface Loopback0
+ ip address 10.255.0.1 255.255.255.255
+!
+interface Ethernet0/1
+ description to DIST1 Et0/1
+ ip address 10.0.1.1 255.255.255.252
+ ip ospf network point-to-point
+ no shutdown
+!
+interface Ethernet0/2
+ description to DIST2 Et0/1
+ ip address 10.0.2.1 255.255.255.252
+ ip ospf network point-to-point
+ no shutdown
+!
+router ospf 1
+ router-id 10.255.0.1
+ passive-interface Loopback0
+ network 10.0.1.0 0.0.0.3 area 0
+ network 10.0.2.0 0.0.0.3 area 0
+ network 10.255.0.1 0.0.0.0 area 0
+!
+end

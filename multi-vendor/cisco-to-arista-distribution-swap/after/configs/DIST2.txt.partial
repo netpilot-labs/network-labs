@@ -1,0 +1,61 @@
+hostname DIST2
+username admin privilege 15 role network-admin secret <set-a-password>
+!
+spanning-tree mode rapid-pvst
+spanning-tree vlan-id 10,20 priority 8192
+!
+vlan 10
+   name USERS
+!
+vlan 20
+   name SERVERS
+!
+ip access-list USERS-IN
+   counters per-entry
+   10 deny tcp 10.10.10.0/24 10.20.20.0/24 eq www
+   20 permit ip any any
+!
+interface Ethernet1/1
+   description to CORE Et0/2
+   no switchport
+   ip address 10.0.2.2/30
+   ip ospf network point-to-point
+!
+interface Ethernet1/2
+   description trunk to ACC1 Et0/2
+   switchport mode trunk
+   switchport trunk allowed vlan 10,20
+!
+interface Ethernet1/3
+   description trunk to DIST1 Et1/3
+   switchport mode trunk
+   switchport trunk allowed vlan 10,20
+!
+interface Loopback0
+   ip address 10.255.0.12/32
+!
+interface Vlan10
+   description USERS
+   ip address 10.10.10.3/24
+   ip access-group USERS-IN in
+   vrrp 10 priority-level 100
+   vrrp 10 ipv4 10.10.10.1
+!
+interface Vlan20
+   description SERVERS
+   ip address 10.20.20.3/24
+   vrrp 20 priority-level 100
+   vrrp 20 ipv4 10.20.20.1
+!
+ip routing
+!
+router ospf 1
+   router-id 10.255.0.12
+   passive-interface default
+   no passive-interface Ethernet1/1
+   network 10.0.2.0/30 area 0.0.0.0
+   network 10.10.10.0/24 area 0.0.0.0
+   network 10.20.20.0/24 area 0.0.0.0
+   network 10.255.0.12/32 area 0.0.0.0
+!
+end

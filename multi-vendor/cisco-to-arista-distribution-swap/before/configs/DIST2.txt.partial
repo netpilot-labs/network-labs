@@ -1,0 +1,67 @@
+hostname DIST2
+!
+ip routing
+vtp mode transparent
+spanning-tree mode rapid-pvst
+spanning-tree vlan 10,20 priority 8192
+!
+vlan 10
+ name USERS
+vlan 20
+ name SERVERS
+!
+ip access-list extended USERS-IN
+ 10 deny tcp 10.10.10.0 0.0.0.255 10.20.20.0 0.0.0.255 eq www
+ 20 permit ip any any
+!
+interface Loopback0
+ ip address 10.255.0.12 255.255.255.255
+!
+interface Ethernet0/1
+ description to CORE Et0/2
+ no switchport
+ ip address 10.0.2.2 255.255.255.252
+ ip ospf network point-to-point
+ no shutdown
+!
+interface Ethernet0/2
+ description trunk to ACC1 Et0/2
+ switchport trunk encapsulation dot1q
+ switchport trunk allowed vlan 10,20
+ switchport mode trunk
+ no shutdown
+!
+interface Ethernet0/3
+ description trunk to DIST1 Et0/3
+ switchport trunk encapsulation dot1q
+ switchport trunk allowed vlan 10,20
+ switchport mode trunk
+ no shutdown
+!
+interface Vlan10
+ description USERS
+ ip address 10.10.10.3 255.255.255.0
+ ip access-group USERS-IN in
+ standby 10 ip 10.10.10.1
+ standby 10 priority 100
+ standby 10 preempt
+ no shutdown
+!
+interface Vlan20
+ description SERVERS
+ ip address 10.20.20.3 255.255.255.0
+ standby 20 ip 10.20.20.1
+ standby 20 priority 100
+ standby 20 preempt
+ no shutdown
+!
+router ospf 1
+ router-id 10.255.0.12
+ passive-interface default
+ no passive-interface Ethernet0/1
+ network 10.0.2.0 0.0.0.3 area 0
+ network 10.10.10.0 0.0.0.255 area 0
+ network 10.20.20.0 0.0.0.255 area 0
+ network 10.255.0.12 0.0.0.0 area 0
+!
+end
