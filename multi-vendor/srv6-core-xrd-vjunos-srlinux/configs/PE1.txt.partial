@@ -1,0 +1,145 @@
+! === NETPILOT MANAGED ACCESS CONFIG — do not edit ===
+!
+hostname {{ .ShortName }}
+!
+username clab
+ group root-lr
+ group cisco-support
+ secret <set-a-password>
+!
+grpc
+{{ if .Env.CLAB_MGMT_VRF }} vrf {{ .Env.CLAB_MGMT_VRF }}{{end}}
+ port 9339
+ no-tls
+ address-family dual
+!
+{{- if .Env.CLAB_MGMT_VRF }}
+vrf {{ .Env.CLAB_MGMT_VRF }}
+ address-family ipv4 unicast
+ !
+ address-family ipv6 unicast
+ !
+{{- end}}
+!
+line default
+  transport input ssh
+!
+netconf-yang agent
+ ssh
+!
+interface MgmtEth0/RP0/CPU0/0
+{{ if .Env.CLAB_MGMT_VRF }} vrf {{ .Env.CLAB_MGMT_VRF }}{{end}}
+!
+router static
+{{ if .Env.CLAB_MGMT_VRF }} vrf {{ .Env.CLAB_MGMT_VRF }}{{end}}
+{{- if .MgmtIPv4Gateway }}
+ address-family ipv4 unicast
+  0.0.0.0/0 MgmtEth0/RP0/CPU0/0 {{ .MgmtIPv4Gateway }}
+  !
+{{- end}}
+{{- if .MgmtIPv6Gateway }}
+ address-family ipv6 unicast
+  ::/0 MgmtEth0/RP0/CPU0/0 {{ .MgmtIPv6Gateway }}
+  !
+{{- end}}
+!
+ssh server v2
+{{- if .Env.CLAB_MGMT_VRF }}
+ssh server vrf {{ .Env.CLAB_MGMT_VRF }}
+{{- end}}
+ssh server netconf {{ if .Env.CLAB_MGMT_VRF }} vrf {{ .Env.CLAB_MGMT_VRF }}{{end}}
+! === END NETPILOT MANAGED ===
+!
+vrf CUST-A
+ address-family ipv4 unicast
+  import route-target
+   65000:100
+  !
+  export route-target
+   65000:100
+  !
+interface Loopback0
+ ipv4 address 10.255.0.1 255.255.255.255
+ ipv6 address 2001:db8:ffff::1/128
+!
+interface GigabitEthernet0/0/0/0
+ description to-C1-primary
+ ipv4 address 10.1.11.0 255.255.255.254
+ ipv6 address 2001:db8:1:11::1/64
+ no shutdown
+!
+interface GigabitEthernet0/0/0/1
+ description to-C2-backup
+ ipv4 address 10.1.12.0 255.255.255.254
+ ipv6 address 2001:db8:1:12::1/64
+ no shutdown
+!
+interface GigabitEthernet0/0/0/2
+ description to-PC-A-CUST-A
+ vrf CUST-A
+ ipv4 address 192.168.1.1 255.255.255.0
+ no shutdown
+!
+segment-routing
+ srv6
+  encapsulation
+   source-address 2001:db8:ffff::1
+  !
+  locators
+   locator MAIN
+    micro-segment behavior unode psp-usd
+    prefix fcbb:bb00:1::/48
+   !
+router isis CORE
+ is-type level-2-only
+ net 49.0001.0102.5500.0001.00
+ address-family ipv4 unicast
+  metric-style wide
+ !
+ address-family ipv6 unicast
+  metric-style wide
+  single-topology
+  segment-routing srv6
+   locator MAIN
+   !
+ interface Loopback0
+  passive
+  address-family ipv4 unicast
+  !
+  address-family ipv6 unicast
+  !
+ interface GigabitEthernet0/0/0/0
+  point-to-point
+  address-family ipv4 unicast
+   metric 10
+  !
+  address-family ipv6 unicast
+  !
+ interface GigabitEthernet0/0/0/1
+  point-to-point
+  address-family ipv4 unicast
+   metric 20
+  !
+  address-family ipv6 unicast
+  !
+router bgp 65000
+ bgp router-id 10.255.0.1
+ segment-routing srv6
+  locator MAIN
+ !
+ address-family vpnv4 unicast
+ !
+ neighbor 2001:db8:ffff::2
+  remote-as 65000
+  update-source Loopback0
+  address-family vpnv4 unicast
+  !
+ vrf CUST-A
+  rd 65000:1
+  address-family ipv4 unicast
+   segment-routing srv6
+    locator MAIN
+    alloc mode per-vrf
+   !
+   redistribute connected
+end

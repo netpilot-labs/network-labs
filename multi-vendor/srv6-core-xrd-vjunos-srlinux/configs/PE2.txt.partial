@@ -1,0 +1,125 @@
+interfaces {
+    ge-0/0/0 {
+        description to-C1-primary;
+        unit 0 {
+            family inet {
+                address 10.2.11.0/31;
+            }
+            family iso;
+            family inet6 {
+                address 2001:db8:2:11::1/64;
+            }
+        }
+    }
+    ge-0/0/1 {
+        description to-C2-backup;
+        unit 0 {
+            family inet {
+                address 10.2.12.0/31;
+            }
+            family iso;
+            family inet6 {
+                address 2001:db8:2:12::1/64;
+            }
+        }
+    }
+    ge-0/0/2 {
+        description to-PC-B-CUST-A;
+        unit 0 {
+            family inet {
+                address 192.168.2.1/24;
+            }
+        }
+    }
+    lo0 {
+        unit 0 {
+            family inet {
+                address 10.255.0.2/32;
+            }
+            family iso {
+                address 49.0001.0102.5500.0002.00;
+            }
+            family inet6 {
+                address 2001:db8:ffff::2/128;
+            }
+        }
+    }
+}
+routing-options {
+    source-packet-routing {
+        srv6 {
+            block BLK fcbb:bb00::/32;
+            locator MAIN {
+                fcbb:bb00:2::/48;
+                micro-sid {
+                    block-name BLK;
+                }
+            }
+        }
+    }
+    resolution {
+        preserve-nexthop-hierarchy;
+    }
+    router-id 10.255.0.2;
+    autonomous-system 65000;
+    forwarding-table {
+        srv6-chain-merge;
+    }
+}
+protocols {
+    bgp {
+        group IBGP {
+            type internal;
+            local-address 2001:db8:ffff::2;
+            family inet-vpn {
+                unicast {
+                    extended-nexthop;
+                    advertise-srv6-service;
+                    accept-srv6-service;
+                }
+            }
+            neighbor 2001:db8:ffff::1;
+        }
+        rfc8950-compliant;
+    }
+    isis {
+        interface ge-0/0/0.0 {
+            level 2 metric 10;
+            point-to-point;
+        }
+        interface ge-0/0/1.0 {
+            level 2 metric 20;
+            point-to-point;
+        }
+        interface lo0.0 {
+            passive;
+        }
+        source-packet-routing {
+            srv6 {
+                locator MAIN micro-node-sid;
+            }
+        }
+        level 1 disable;
+        level 2 wide-metrics-only;
+    }
+}
+routing-instances {
+    CUST-A {
+        instance-type vrf;
+        protocols {
+            bgp {
+                source-packet-routing {
+                    srv6 {
+                        locator MAIN {
+                            micro-dt4-sid;
+                        }
+                    }
+                }
+            }
+        }
+        interface ge-0/0/2.0;
+        route-distinguisher 65000:2;
+        vrf-target target:65000:100;
+    }
+}
+

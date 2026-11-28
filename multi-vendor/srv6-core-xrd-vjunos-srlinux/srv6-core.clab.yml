@@ -1,0 +1,42 @@
+name: srv6-core
+topology:
+  nodes:
+    PE1:
+      kind: cisco_xrd
+      image: ios-xr/xrd-control-plane:26.2.1
+      startup-config: configs/PE1.txt.partial
+    PE2:
+      kind: juniper_vjunosrouter
+      image: vrnetlab/juniper_vjunos-router:26.2R1.7
+      startup-config: configs/PE2.txt.partial
+    C1:
+      kind: nokia_srlinux
+      image: ghcr.io/nokia/srlinux:25.10.1
+      startup-config: configs/C1.txt.partial
+    C2:
+      kind: nokia_srlinux
+      image: ghcr.io/nokia/srlinux:25.10.1
+      startup-config: configs/C2.txt.partial
+    PC-A:
+      kind: linux
+      image: ghcr.io/srl-labs/network-multitool:latest
+      exec:
+      - ip addr add 192.168.1.10/24 dev eth1
+      - ip link set eth1 mtu 1400
+      - ip link set eth1 up
+      - ip route add 192.168.0.0/16 via 192.168.1.1
+    PC-B:
+      kind: linux
+      image: ghcr.io/srl-labs/network-multitool:latest
+      exec:
+      - ip addr add 192.168.2.10/24 dev eth1
+      - ip link set eth1 mtu 1400
+      - ip link set eth1 up
+      - ip route add 192.168.0.0/16 via 192.168.2.1
+  links:
+    - endpoints: ["PE1:Gi0-0-0-0", "C1:e1-1"]
+    - endpoints: ["PE1:Gi0-0-0-1", "C2:e1-1"]
+    - endpoints: ["PE2:ge-0/0/0", "C1:e1-2"]
+    - endpoints: ["PE2:ge-0/0/1", "C2:e1-2"]
+    - endpoints: ["PE1:Gi0-0-0-2", "PC-A:eth1"]
+    - endpoints: ["PE2:ge-0/0/2", "PC-B:eth1"]
