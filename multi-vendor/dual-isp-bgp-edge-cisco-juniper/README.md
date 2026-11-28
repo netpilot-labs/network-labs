@@ -13,8 +13,8 @@ An enterprise internet edge on four network operating systems: a Cisco IOL edge 
 | Loopbacks | EDGE-CSCO 10.255.0.1, EDGE-JNPR 10.255.0.2, CORE 10.255.0.3 (iBGP full mesh, next-hop-self on the edges) |
 | Our prefix | 192.0.2.0/24, PC1 192.0.2.10 behind CORE |
 | The server | SRV 198.51.100.10 behind INET, which announces 198.51.100.0/24 to both ISPs |
-| Policy | local preference 200 on routes from ISP A (EDGE-CSCO), 100 from ISP B (EDGE-JNPR); 192.0.2.0/24 prepended 65010 × 3 toward ISP B |
-| Timers | BGP keepalive 60 s, hold 180 s; BFD 300 ms × 3 on both ISP sessions, `no bfd echo` on the Cisco ISP A port |
+| Policy | local preference 200 on routes from ISP A (EDGE-CSCO), 100 from ISP B (EDGE-JNPR), and 192.0.2.0/24 prepended 65010 × 3 toward ISP B |
+| Timers | BGP keepalive 60 s, hold 180 s, BFD 300 ms × 3 on both ISP sessions, `no bfd echo` on the Cisco ISP A port |
 
 ## Run it
 
@@ -59,10 +59,10 @@ Set your own password where the Arista config reads `<set-a-password>` before yo
 
 The recorded NetPilot run on 2026-11-28: Cisco IOL 17.12.1, Juniper vJunos router 26.2R1.7, Arista cEOS 4.36.1F, FRR 10.7.1 and network-multitool (the `latest` tag that day).
 
-- Both eBGP sessions and the iBGP mesh Established; PC1's traceroute to SRV left through ISP A
-- The silent ISP A failure with default timers: PC1 lost the server for 174.08 s (836 of 989 probes at 5 a second). Outbound recovered when EDGE-CSCO's 180 s hold timer expired, inbound about 1.8 s later on ISPA's; failback lost 0 of 141 probes
+- Both eBGP sessions and the iBGP mesh Established, and PC1's traceroute to SRV left through ISP A
+- The silent ISP A failure with default timers: PC1 lost the server for 174.08 s (836 of 989 probes at 5 a second). Outbound recovered when EDGE-CSCO's 180 s hold timer expired, inbound about 1.8 s later on ISPA's. Failback lost 0 of 141 probes
 - BFD 300 ms × 3 on both ISP sessions, added live without resetting a BGP session, Cisco BFD echo turned off on the ISP A port
-- The same failure with BFD: 1.24 s (5 of 695 probes). ISPA dropped the session 0.78 s after the cut, EDGE-CSCO 0.91 s after, the first reply over ISP B came 0.5 s later; failback lost 0 of 177
+- The same failure with BFD: 1.24 s (5 of 695 probes). ISPA dropped the session 0.78 s after the cut, EDGE-CSCO 0.91 s after, the first reply over ISP B came 0.5 s later. Failback lost 0 of 177
 
 Changes from the run, for portability: the lab is renamed from `inet-edge-dualisp-01` to `dual-isp-bgp-edge`, the fixed management subnet and addresses are dropped (containerlab picks its default), the startup-config paths point at `configs/` (file names kept as the run deployed them), the lab password in the Arista config is replaced by a placeholder, and `drill.sh` writes to `./runs/` and prints the longest gap. The run deployed the original files: these portability edits were not redeployed as a package.
 
