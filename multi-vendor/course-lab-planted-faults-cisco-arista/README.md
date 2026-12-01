@@ -55,3 +55,7 @@ On a recorded run, one prompt built this lab on IPv4, planted the three faults, 
 ## Build it from one prompt
 
 [The prompt](https://github.com/netpilot-labs/example-prompts/blob/main/troubleshooting/course-lab-planted-faults-cisco-arista.md) builds this lab in [NetPilot](https://www.netpilot.io/for-training-providers) on real Cisco and Arista images, plants the three faults, proves each one and saves the topology, configs, fault files, checks and answer key. A second prompt adds IPv6 and proves every fault again.
+
+## Tutorial
+
+[Troubleshooting Course Labs: 3 Planted Faults, Each Proved](https://www.netpilot.io/blog/troubleshooting-course-labs-planted-faults) · [watch](https://www.youtube.com/watch?v=uZ4NeeqMeuk)
