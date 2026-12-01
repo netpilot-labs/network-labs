@@ -1,0 +1,9 @@
+! F1 (easy) - FAULT - apply to the CLEAN lab
+! Device: R2 (Arista cEOS). Paste in R2's CLI from privileged mode.
+! Effect: R2's link to R1 moves into OSPF area 0.0.0.1 while R1 stays in area 0.
+! Dual-stack: IPv4 (OSPFv2) only - OSPFv3 and all IPv6 checks C8-C14 stay healthy (proven 2026-11-30).
+configure
+router ospf 1
+ no network 10.0.12.0/30 area 0.0.0.0
+ network 10.0.12.0/30 area 0.0.0.1
+end

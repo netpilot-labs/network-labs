@@ -1,0 +1,11 @@
+! F2 (medium) - FAULT - apply to the CLEAN lab
+! Device: EDGE (Cisco IOL). Paste in EDGE's CLI from privileged EXEC.
+! Effect: the BGP network statement loses its mask, so IOS reads it as the
+! classful network and the LAN /24 is no longer originated to the ISP.
+! Dual-stack: IPv4 only - the IPv6 /64 is still advertised; checks C8-C14 stay healthy (proven 2026-11-30).
+configure terminal
+router bgp 65010
+ address-family ipv4
+  no network 10.10.10.0 mask 255.255.255.0
+  network 10.10.10.0
+end

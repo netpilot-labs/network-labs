@@ -1,0 +1,38 @@
+hostname R1
+!
+ipv6 unicast-routing
+!
+ipv6 router ospf 1
+ router-id 10.255.0.1
+ passive-interface Ethernet0/1
+!
+interface Loopback0
+ description Router-ID
+ ip address 10.255.0.1 255.255.255.255
+ ip ospf 1 area 0
+ ipv6 address 2001:db8:ffff::1/128
+ ipv6 ospf 1 area 0
+!
+interface Ethernet0/1
+ description LAN to PC1
+ ip address 10.10.10.1 255.255.255.0
+ ip ospf 1 area 0
+ ipv6 address 2001:db8:10:10::1/64
+ ipv6 ospf 1 area 0
+ no shutdown
+!
+interface Ethernet0/2
+ description to R2 Ethernet1/1
+ ip address 10.0.12.1 255.255.255.252
+ ip ospf network point-to-point
+ ip ospf 1 area 0
+ ipv6 address 2001:db8:0:12::1/64
+ ipv6 ospf network point-to-point
+ ipv6 ospf 1 area 0
+ no shutdown
+!
+router ospf 1
+ router-id 10.255.0.1
+ passive-interface Ethernet0/1
+!
+end

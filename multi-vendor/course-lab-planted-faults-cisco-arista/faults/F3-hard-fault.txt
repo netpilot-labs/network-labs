@@ -1,0 +1,11 @@
+! F3 (hard) - FAULT - apply to the CLEAN lab
+! Device: R2 (Arista cEOS). Paste in R2's CLI from privileged mode.
+! Effect: R2 Ethernet1/2 falls back to OSPF network type broadcast while
+! EDGE Ethernet0/1 stays point-to-point. Adjacency still reaches FULL.
+! Dual-stack: IPv4 only - `ipv6 ospf network point-to-point` is a separate command and stays,
+! so OSPFv3 keeps routing and checks C8-C14 stay healthy (proven 2026-11-30).
+! Allow ~60 s after applying (broadcast wait timer) before showing students.
+configure
+interface Ethernet1/2
+ no ip ospf network point-to-point
+end

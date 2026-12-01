@@ -1,0 +1,6 @@
+! F3 (hard) - REFERENCE FIX
+! Device: R2 (Arista cEOS)
+configure
+interface Ethernet1/2
+ ip ospf network point-to-point
+end

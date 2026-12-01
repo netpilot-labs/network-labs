@@ -1,0 +1,45 @@
+hostname ISP
+!
+username admin privilege 15 role network-admin secret admin
+! containerlab's default cEOS login: set your own before you share the lab
+!
+ip routing
+ipv6 unicast-routing
+!
+interface Ethernet1/1
+ description to customer EDGE Ethernet0/2 (AS65010)
+ no switchport
+ ip address 198.51.100.1/30
+ ipv6 address 2001:db8:5100::1/64
+!
+interface Ethernet1/2
+ description to INET server
+ no switchport
+ ip address 203.0.113.1/24
+ ipv6 address 2001:db8:203::1/64
+!
+interface Loopback0
+ ip address 192.0.2.1/32
+ ipv6 address 2001:db8:192::1/128
+!
+router bgp 64500
+ router-id 192.0.2.1
+ neighbor 198.51.100.2 remote-as 65010
+ neighbor 198.51.100.2 description CUSTOMER-EDGE-AS65010
+ neighbor 198.51.100.2 default-originate
+ neighbor 2001:db8:5100::2 remote-as 65010
+ neighbor 2001:db8:5100::2 description CUSTOMER-EDGE-AS65010-v6
+ network 192.0.2.1/32
+ network 203.0.113.0/24
+ !
+ address-family ipv4
+  neighbor 198.51.100.2 activate
+  no neighbor 2001:db8:5100::2 activate
+ !
+ address-family ipv6
+  neighbor 2001:db8:5100::2 activate
+  neighbor 2001:db8:5100::2 default-originate
+  network 2001:db8:203::/64
+  network 2001:db8:192::1/128
+!
+end

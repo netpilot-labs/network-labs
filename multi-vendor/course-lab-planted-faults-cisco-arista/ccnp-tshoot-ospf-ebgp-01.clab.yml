@@ -1,0 +1,49 @@
+# A troubleshooting course lab on Cisco and Arista: OSPF inside, eBGP to a provider, two hosts, dual-stack.
+# Clean lab in configs/; three planted faults in faults/, each with its reference fix; checks C1 to C14 in checks/.
+# From a recorded run on Cisco IOL 17.12.1 and Arista cEOS 4.36.1F. Faults are pasted live, so a redeploy resets the lab.
+name: ccnp-tshoot-ospf-ebgp-01
+topology:
+  nodes:
+    R1:
+      kind: cisco_iol
+      image: vrnetlab/cisco_iol:17.12.1
+      startup-config: configs/R1.txt.partial
+    R2:
+      kind: arista_ceos
+      image: ceos:4.36.1F
+      startup-config: configs/R2.txt.partial
+    EDGE:
+      kind: cisco_iol
+      image: vrnetlab/cisco_iol:17.12.1
+      startup-config: configs/EDGE.txt.partial
+    ISP:
+      kind: arista_ceos
+      image: ceos:4.36.1F
+      startup-config: configs/ISP.txt.partial
+    PC1:
+      kind: linux
+      image: ghcr.io/srl-labs/network-multitool:latest
+      exec:
+      - ip link set eth1 mtu 1500
+      - sysctl -w net.ipv6.conf.eth1.disable_ipv6=0
+      - sysctl -w net.ipv6.conf.eth1.accept_ra=2
+      - ip addr add 10.10.10.10/24 dev eth1
+      - ip route add 10.0.0.0/8 via 10.10.10.1
+      - ip route add 198.51.100.0/24 via 10.10.10.1
+      - ip route add 203.0.113.0/24 via 10.10.10.1
+    INET:
+      kind: linux
+      image: ghcr.io/srl-labs/network-multitool:latest
+      exec:
+      - ip link set eth1 mtu 1500
+      - sysctl -w net.ipv6.conf.eth1.disable_ipv6=0
+      - sysctl -w net.ipv6.conf.eth1.accept_ra=2
+      - ip addr add 203.0.113.10/24 dev eth1
+      - ip route add 10.0.0.0/8 via 203.0.113.1
+      - ip route add 198.51.100.0/24 via 203.0.113.1
+  links:
+    - endpoints: ["R1:Ethernet0/1", "PC1:eth1"]
+    - endpoints: ["R1:Ethernet0/2", "R2:eth1_1"]
+    - endpoints: ["R2:eth1_2", "EDGE:Ethernet0/1"]
+    - endpoints: ["EDGE:Ethernet0/2", "ISP:eth1_1"]
+    - endpoints: ["ISP:eth1_2", "INET:eth1"]

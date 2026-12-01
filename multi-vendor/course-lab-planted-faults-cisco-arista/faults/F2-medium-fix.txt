@@ -1,0 +1,8 @@
+! F2 (medium) - REFERENCE FIX
+! Device: EDGE (Cisco IOL)
+configure terminal
+router bgp 65010
+ address-family ipv4
+  no network 10.10.10.0
+  network 10.10.10.0 mask 255.255.255.0
+end

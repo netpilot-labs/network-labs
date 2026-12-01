@@ -1,0 +1,61 @@
+hostname EDGE
+!
+ipv6 unicast-routing
+!
+ipv6 router ospf 1
+ router-id 10.255.0.3
+ default-information originate
+!
+interface Loopback0
+ description Router-ID
+ ip address 10.255.0.3 255.255.255.255
+ ip ospf 1 area 0
+ ipv6 address 2001:db8:ffff::3/128
+ ipv6 ospf 1 area 0
+!
+interface Ethernet0/1
+ description to R2 Ethernet1/2
+ ip address 10.0.23.2 255.255.255.252
+ ip ospf network point-to-point
+ ip ospf 1 area 0
+ ipv6 address 2001:db8:0:23::2/64
+ ipv6 ospf network point-to-point
+ ipv6 ospf 1 area 0
+ no shutdown
+!
+interface Ethernet0/2
+ description to ISP Ethernet1/1 (eBGP AS64500)
+ ip address 198.51.100.2 255.255.255.252
+ ipv6 address 2001:db8:5100::2/64
+ no shutdown
+!
+router ospf 1
+ router-id 10.255.0.3
+ default-information originate
+!
+router bgp 65010
+ bgp router-id 10.255.0.3
+ bgp log-neighbor-changes
+ neighbor 198.51.100.1 remote-as 64500
+ neighbor 198.51.100.1 description ISP-AS64500
+ neighbor 2001:db8:5100::1 remote-as 64500
+ neighbor 2001:db8:5100::1 description ISP-AS64500-v6
+ !
+ address-family ipv4
+  network 10.10.10.0 mask 255.255.255.0
+  neighbor 198.51.100.1 activate
+  neighbor 198.51.100.1 prefix-list TO-ISP out
+  no neighbor 2001:db8:5100::1 activate
+ exit-address-family
+ !
+ address-family ipv6
+  network 2001:db8:10:10::/64
+  neighbor 2001:db8:5100::1 activate
+  neighbor 2001:db8:5100::1 prefix-list TO-ISP-V6 out
+ exit-address-family
+!
+ip prefix-list TO-ISP seq 10 permit 10.10.10.0/24
+!
+ipv6 prefix-list TO-ISP-V6 seq 10 permit 2001:db8:10:10::/64
+!
+end

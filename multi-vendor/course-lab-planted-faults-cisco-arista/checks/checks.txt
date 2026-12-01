@@ -1,0 +1,38 @@
+CCNP TSHOOT lab ccnp-tshoot-ospf-ebgp-01 (dual-stack) - health checks C1-C14
+Healthy lab = 14 PASS. C1-C7 are IPv4 (numbering unchanged from the IPv4-only build); C8-C14 are IPv6.
+
+--- IPv4 ---
+C1  R1 (Cisco)    show ip ospf neighbor
+    PASS: 10.255.0.2 FULL/ - on Ethernet0/2
+C2  R2 (Arista)   show ip ospf neighbor
+    PASS: 10.255.0.1 FULL on Ethernet1/1 AND 10.255.0.3 FULL on Ethernet1/2
+C3  R1 (Cisco)    show ip route 0.0.0.0
+    PASS: Known via "ospf 1" ... candidate default path, via Ethernet0/2
+C4  EDGE (Cisco)  show ip bgp summary
+    PASS: neighbor 198.51.100.1 AS 64500 shows a prefix count (3), not Idle/Active
+C5  EDGE (Cisco)  show ip bgp neighbors 198.51.100.1 advertised-routes
+    PASS: 10.10.10.0/24 listed, "Total number of prefixes 1"
+C6  ISP (Arista)  show ip bgp 10.10.10.0/24
+    PASS: path 65010 via 198.51.100.2, "valid, external, best"
+C7  PC1           ping -c 5 203.0.113.10
+    INET          ping -c 5 10.10.10.10
+    PASS: 5/5 both directions
+
+--- IPv6 ---
+C8  R1 (Cisco)    show ipv6 ospf neighbor
+    PASS: 10.255.0.2 FULL/ - on Ethernet0/2
+C9  R2 (Arista)   show ipv6 ospf neighbor
+    PASS: 10.255.0.1 and 10.255.0.3 both "state is Full"
+C10 R1 (Cisco)    show ipv6 route ::/0
+    PASS: Known via "ospf 1" (OE2 default), via Ethernet0/2
+C11 EDGE (Cisco)  show bgp ipv6 unicast summary
+    PASS: neighbor 2001:DB8:5100::1 AS 64500 shows a prefix count (3)
+C12 EDGE (Cisco)  show bgp ipv6 unicast neighbors 2001:db8:5100::1 advertised-routes
+    PASS: 2001:DB8:10:10::/64 listed, "Total number of prefixes 1"
+C13 ISP (Arista)  show bgp ipv6 unicast 2001:db8:10:10::/64
+    PASS: path 65010, "valid, external, best"
+C14 PC1 / INET    ping -6 -c 5 <other host's SLAAC address>
+    PASS: 5/5 both directions
+    Hosts take their IPv6 address by SLAAC (EUI-64) from the router RA; read it with
+    `ip -6 addr show dev eth1 scope global` (PC1 in 2001:db8:10:10::/64, INET in 2001:db8:203::/64).
+    Instructor shortcut on the containerlab host: checks/hostchecks.sh runs C7 and C14.
