@@ -1,6 +1,7 @@
 # A troubleshooting course lab on Cisco and Arista: OSPF inside, eBGP to a provider, two hosts, dual-stack.
 # Clean lab in configs/; three planted faults in faults/, each with its reference fix; checks C1 to C14 in checks/.
 # From a recorded run on Cisco IOL 17.12.1 and Arista cEOS 4.36.1F. Faults are pasted live, so a redeploy resets the lab.
+# The run's management network was IPv4 only: each host drops a management IPv6 default so IPv6 follows the lab (C14).
 name: ccnp-tshoot-ospf-ebgp-01
 topology:
   nodes:
@@ -27,6 +28,7 @@ topology:
       - ip link set eth1 mtu 1500
       - sysctl -w net.ipv6.conf.eth1.disable_ipv6=0
       - sysctl -w net.ipv6.conf.eth1.accept_ra=2
+      - sh -c "ip -6 route del default dev eth0 || true"
       - ip addr add 10.10.10.10/24 dev eth1
       - ip route add 10.0.0.0/8 via 10.10.10.1
       - ip route add 198.51.100.0/24 via 10.10.10.1
@@ -38,6 +40,7 @@ topology:
       - ip link set eth1 mtu 1500
       - sysctl -w net.ipv6.conf.eth1.disable_ipv6=0
       - sysctl -w net.ipv6.conf.eth1.accept_ra=2
+      - sh -c "ip -6 route del default dev eth0 || true"
       - ip addr add 203.0.113.10/24 dev eth1
       - ip route add 10.0.0.0/8 via 203.0.113.1
       - ip route add 198.51.100.0/24 via 203.0.113.1
