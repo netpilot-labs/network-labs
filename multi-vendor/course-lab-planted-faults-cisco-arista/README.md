@@ -50,7 +50,7 @@ Every fault file changes IPv4 only. With the lab on IPv4 and IPv6, all seven IPv
 
 ## How it was built
 
-On a recorded run, one prompt built this lab on IPv4, planted the three faults, proved each one and saved the package in about 18 minutes. A second prompt added IPv6 and OSPFv3 and proved all three faults again in about 13 minutes. Across both proof passes the eBGP session never reset.
+On a recorded run, one prompt built this lab on IPv4, planted the three faults, proved each one and saved the package in minutes. A second prompt added IPv6 and OSPFv3 and proved all three faults again in minutes. Across both proof passes the eBGP session never reset.
 
 ## Build it from one prompt
 
