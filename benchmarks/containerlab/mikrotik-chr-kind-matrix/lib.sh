@@ -18,7 +18,8 @@ wait_new_marker() { # wait_new_marker <container> <text> <count-before> <timeout
   t=0; while [ $t -lt "$4" ]; do [ "$(nmark "$1" "$2")" -gt "$3" ] && { echo "$1: new '$2' after ~${t}s"; return 0; }; sleep 2; t=$((t+2)); done
   echo "$1: NO new '$2' within $4s"; return 1
 }
-CLAB="sudo $HOME/clab"
+# sudo drops the environment: name CHR_TAG, or a ${CHR_TAG:=...} topology falls back to its default version
+CLAB="sudo --preserve-env=CHR_TAG $HOME/clab"
 health() { sudo docker inspect -f '{{.State.Health.Status}}' "$1" 2>/dev/null; }
 wait_healthy() { t=0; while [ $t -lt "$2" ]; do [ "$(health $1)" = healthy ] && { echo "$1 healthy after ~${t}s"; return 0; }; sleep 2; t=$((t+2)); done; echo "$1 NOT healthy within $2s ($(health $1))"; return 1; }
 macs() { ros $1 ${2:-admin} ${3:-admin} '/interface ethernet print terse' | sed -n 's/.*name=\(ether[0-9]*\).*mac-address=\([0-9A-F:]*\).*/\1=\2/p' | sort | tr '\n' ' '; }

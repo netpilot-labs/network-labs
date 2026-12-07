@@ -1,0 +1,14 @@
+name: u
+topology:
+  kinds:
+    mikrotik_chr:
+      image: mikrotik/chr:__TAG__
+  nodes:
+    r1:
+      kind: mikrotik_chr
+      startup-config: __R1__
+    r2:
+      kind: mikrotik_chr
+      startup-config: __R2__
+  links:
+    - endpoints: ["r1:ether2", "r2:ether2"]
