@@ -106,7 +106,7 @@ Run against the heads of srl-labs/containerlab#3636 (`af5828c9`, `9b379435`, `56
 Run against the head of srl-labs/containerlab#3671 (`79864c85`) and its merge base on main (`efeb508b`) with
 `run-3671.sh <label> <tag> <runs> <deploys> <reboots>`, one build and one RouterOS version per host, the binary at
 `~/clab`. Each `RES` line gives the RouterOS `running` flag as `<seconds after the action>,held` (re-read 5 s later)
-or `never(<flag>)`, read over REST every 0.2 s, and the launcher's own `RouterOS etherN link up|down` line counts, so a
+or `never(<flag>)`, read over REST every 0.1 s (bash integer milliseconds: the bench image has no `bc`), and the launcher's own `RouterOS etherN link up|down` line counts, so a
 clean line shows the new path ran.
 
 | Script | What it covers |
