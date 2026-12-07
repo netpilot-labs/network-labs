@@ -100,3 +100,17 @@ Run against the heads of srl-labs/containerlab#3636 (`af5828c9`, `9b379435`, `56
 | `speeds.sh` | `P/`: `port-speeds` on the kind, a group, a node that replaces the group list, a node with `[]`: the rate RouterOS reports on each port next to QEMU's `-device` speed and the launcher's line. Then five invalid inputs: the error and no container left |
 | `replug.sh`, `replug2.sh` | `Q/`: 32 data NICs (the layout where the launcher re-plugs NICs RouterOS missed), a bond on `ether32`+`ether33` at 25G, and in `replug2.sh` `ether26` at 2.5G. After each reboot from inside RouterOS: the re-plug count, the rate on those ports and LACP |
 | `ad.sh` | `A.sh` and `D.sh` above on the same build, to compare a non-LACP lab between the PR and main |
+
+## Link state follows the cable (containerlab PR #3671)
+
+Run against the head of srl-labs/containerlab#3671 (`79864c85`) and its merge base on main (`efeb508b`) with
+`run-3671.sh <label> <tag> <runs> <deploys> <reboots>`, one build and one RouterOS version per host, the binary at
+`~/clab`. Each `RES` line gives the RouterOS `running` flag as `<seconds after the action>,held` (re-read 5 s later)
+or `never(<flag>)`, read over REST every 0.2 s, and the launcher's own `RouterOS etherN link up|down` line counts, so a
+clean line shows the new path ran.
+
+| Script | What it covers |
+|--------|----------------|
+| `link.sh` | `T/t.clab.yml`: r1 `ether2`-r2 `ether2`, r1 `ether3`-a Linux host, r1 `ether5`-r2 `ether3` (r1 `ether4` a gap). Per run, a fresh deploy (running interfaces on both routers, pings, the launcher's CPU over 60 s without QEMU's), `ip link set eth1 down`/`up` in r1 and in r2, the Linux peer down/up, `containerlab stop`/`start --node r2`, `containerlab restart --node r2` (r1's flag sampled every 0.5 s through it), a reboot from inside r1 (REST) while its Linux peer is down, then `docker restart r2` |
+| `linkr.sh` | `T/tr.clab.yml`: 32 data NICs (the PCI-bridge layout where the launcher re-plugs NICs RouterOS missed), r1-r2 on `ether2` and `ether33`. r1's `eth32` set down, r2 rebooted from inside RouterOS: after each reboot r2's `ether33` must stay down, with the re-plug count. Then `eth32` up and the link must follow |
+| `linklib.sh` | The helpers: the REST `running` read, the timed wait, the launcher line counts, the CPU read from the container's cgroup |

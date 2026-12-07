@@ -1,0 +1,19 @@
+name: tr
+topology:
+  kinds:
+    mikrotik_chr:
+      image: mikrotik/chr:${CHR_TAG:=7.24.5}
+  nodes:
+    r1:
+      kind: mikrotik_chr
+      startup-config: |
+        /ip address add address=10.0.2.1/24 interface=ether2
+        /ip address add address=10.0.33.1/24 interface=ether33
+    r2:
+      kind: mikrotik_chr
+      startup-config: |
+        /ip address add address=10.0.2.2/24 interface=ether2
+        /ip address add address=10.0.33.2/24 interface=ether33
+  links:
+    - endpoints: ["r1:ether2", "r2:ether2"]
+    - endpoints: ["r1:ether33", "r2:ether33"]
