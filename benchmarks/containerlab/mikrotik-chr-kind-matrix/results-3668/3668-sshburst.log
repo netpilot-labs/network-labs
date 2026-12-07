@@ -1,0 +1,12 @@
+RES pr-09cbfa6b 7.24.5 build=main ros=7.24.5 round=1 ssh.refused=13/40 save.rc=0 saved=2/2 save.err=0
+RES pr-09cbfa6b 7.24.5 build=main ros=7.24.5 round=2 ssh.refused=16/40 save.rc=0 saved=1/2 save.err=1
+RES pr-09cbfa6b 7.24.5 build=main ros=7.24.5 round=3 ssh.refused=24/40 save.rc=0 saved=2/2 save.err=0
+RES pr-09cbfa6b 7.24.5 build=pr ros=7.24.5 round=1 ssh.refused=13/40 save.rc=0 saved=2/2 save.err=0
+RES pr-09cbfa6b 7.24.5 build=pr ros=7.24.5 round=2 ssh.refused=16/40 save.rc=0 saved=1/2 save.err=1
+RES pr-09cbfa6b 7.24.5 build=pr ros=7.24.5 round=3 ssh.refused=24/40 save.rc=0 saved=2/2 save.err=0
+RES pr-09cbfa6b 7.26beta7 build=main ros=? round=1 ssh.refused=28/40 save.rc=0 saved=1/2 save.err=1
+RES pr-09cbfa6b 7.26beta7 build=main ros=? round=2 ssh.refused=37/40 save.rc=0 saved=1/2 save.err=1
+RES pr-09cbfa6b 7.26beta7 build=main ros=? round=3 ssh.refused=35/40 save.rc=0 saved=1/2 save.err=1
+RES pr-09cbfa6b 7.26beta7 build=pr ros=? round=1 ssh.refused=29/40 save.rc=0 saved=1/2 save.err=1
+RES pr-09cbfa6b 7.26beta7 build=pr ros=? round=2 ssh.refused=36/40 save.rc=0 saved=1/2 save.err=1
+RES pr-09cbfa6b 7.26beta7 build=pr ros=? round=3 ssh.refused=37/40 save.rc=0 saved=1/2 save.err=1

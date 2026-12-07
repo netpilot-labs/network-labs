@@ -1,0 +1,112 @@
+    version: 0.0.0
+     commit: 09cbfa6b
+    version: 0.0.0
+     commit: efeb508b
+RES pr-09cbfa6b 7.24.5 run=1 names build=main rc=0 ros=7.24.5/7.24.5 r1=ready r2=ready r1.import=import_FAILED:_Script_Error:_failure:_already_have_interface_with_such_name_(/interface/list/add;_line_1);_lines_before_the_failing r2.import=import_FAILED:_Script_Error:_failure:_vrf_already_exists:_mgmt_(/ip/vrf/add;_line_1);_lines_before_the_failing r1.list-mgmt=0 r1.br-after=0 r1.addr=0 r2.vrfs=mgmt,main r2.addr=0 ping=received=0
+RES pr-09cbfa6b 7.24.5 run=1 names build=pr rc=0 ros=7.24.5/7.24.5 r1=ready r2=ready r1.import=imported r2.import=imported r1.list-mgmt=1 r1.br-after=1 r1.addr=1 r2.vrfs=mgmt,clab-mgmt,main r2.addr=1 ping=received=3
+RES pr-09cbfa6b 7.24.5 run=1 fresh r1[ssh=1 vrfs=clab-mgmt,main ssh.vrf=clab-mgmt api.vrf=clab-mgmt routes4/6=1/1 e1.addr=1] r1.svc=clab-mgmt,clab-mgmt,clab-mgmt,clab-mgmt,clab-mgmt,Permissiondenied,pleasetryagain.,clab-mgmt,Permissiondenied,pleasetryagain. r1.vrf-on-ether1=1 r1.table= ssh6=1 rest=1 health=healthy/healthy log.vrf=1
+RES pr-09cbfa6b 7.24.5 run=1 life restart-node rc=0 ready r1[ssh=1 vrfs=clab-mgmt,main ssh.vrf=clab-mgmt api.vrf=clab-mgmt routes4/6=1/1 e1.addr=1] ping=received=3 fail=0
+RES pr-09cbfa6b 7.24.5 run=1 life reboot-inside back=20s r1[ssh=1 vrfs=clab-mgmt,main ssh.vrf=clab-mgmt api.vrf=clab-mgmt routes4/6=1/1 e1.addr=1] ping=received=3 health=healthy fail=0
+RES pr-09cbfa6b 7.24.5 run=1 life docker-restart ready r1[ssh=1 vrfs=clab-mgmt,main ssh.vrf=clab-mgmt api.vrf=clab-mgmt routes4/6=1/1 e1.addr=1] ping=received=0 fail=0
+RES pr-09cbfa6b 7.24.5 run=1 save rc=0 saved=2/2 r1.file[comment=clab-mgmt:0 name=clab-mgmt:0 table=clab-mgmt:0 vrf=clab-mgmt:8 list-mgmt:1] r2.file[user-vrf-mgmt:1 name=clab-mgmt:0]
+RES pr-09cbfa6b 7.24.5 run=1 save redeploy rc=0 r1=ready r2=ready r1.import=imported r2.import=imported r1[ssh=1 vrfs=clab-mgmt,main ssh.vrf=clab-mgmt api.vrf=clab-mgmt routes4/6=1/1 e1.addr=1] r1.list-mgmt=1 r1.member=1 r1.labcomm=1 r2.vrfs=mgmt,clab-mgmt,main ping=received=3
+RES pr-09cbfa6b 7.24.5 run=1 save second rc=0 saved=2/2 diff.r1=0 diff.r2=0
+FILE pr-09cbfa6b 7.24.5 run=1 r1 saved by the PR:
+  10:add name=mgmt
+  17:add interface=ether2 list=mgmt
+  24:set ssh vrf=clab-mgmt
+  25:set telnet vrf=clab-mgmt
+  26:set www vrf=clab-mgmt
+  27:set www-ssl vrf=clab-mgmt
+  28:set winbox vrf=clab-mgmt
+  29:set api vrf=clab-mgmt
+  30:set api-ssl vrf=clab-mgmt
+  34:set vrf=clab-mgmt
+RES pr-09cbfa6b 7.24.5 run=1 upgrade main-save rc=0 r1=ready saved=2/2 r1.file[vrf=mgmt:7 lines:36] r2.file[vrf=mgmt:8]
+FILE pr-09cbfa6b 7.24.5 run=1 r1 saved by main:
+  4:/interface bridge
+  6:/interface ethernet
+  9:/interface list
+  10:/ip vrf
+  11:/snmp community
+  13:/ip neighbor discovery-settings
+  15:/interface list member
+  16:/ip address
+  18:/ip dhcp-client
+  19:/ip route
+  20:/ipv6 route
+  21:/ip service
+  22:set ssh vrf=mgmt
+  23:set telnet vrf=mgmt
+  24:set www vrf=mgmt
+  25:set www-ssl vrf=mgmt
+  26:set winbox vrf=mgmt
+  27:set api-ssl vrf=mgmt
+  28:/ipv6 address
+  29:/ipv6 nd
+  30:/snmp
+  31:set vrf=mgmt
+  32:/system identity
+  34:/ip service set [find where name=ftp dynamic=no] vrf=main
+  35:/ip service set [find where name=reverse-proxy dynamic=no] vrf=main
+  36:/ip service set [find where name=api dynamic=no] vrf=main
+RES pr-09cbfa6b 7.24.5 run=1 upgrade pr-deploy=saved rc=0 r1=import-failed r2=import-failed r1.import=import_FAILED:_Script_Error:_input_does_not_match_any_value_of_vrf_(/ip/service/set_(vrf);_line_22);_lines_bef r2.import=import_FAILED:_Script_Error:_input_does_not_match_any_value_of_vrf_(/ip/service/set_(vrf);_line_18);_lines_bef health=starting/starting r1[ssh=1 vrfs=clab-mgmt,main ssh.vrf=clab-mgmt api.vrf=clab-mgmt routes4/6=1/1 e1.addr=1] r1.br-user=1 r1.addr=1 r1.labcomm=1 r1.identity=r1 ping=received=3
+RES pr-09cbfa6b 7.24.5 run=1 upgrade pr-deploy=fixed rc=0 r1=ready r2=ready r1.import=imported r2.import=imported health=healthy/healthy r1[ssh=1 vrfs=clab-mgmt,main ssh.vrf=clab-mgmt api.vrf=main routes4/6=1/1 e1.addr=1] r1.br-user=1 r1.addr=1 r1.labcomm=1 r1.identity=r1 ping=received=3
+RES pr-09cbfa6b 7.24.5 run=1 inplace main=ready restart-by-pr rc=0 r1=ready health=healthy r1[ssh=1 vrfs=mgmt,main ssh.vrf=mgmt api.vrf=main routes4/6=1/1 e1.addr=1] r1.addr=1 ping=received=3
+LOG pr-09cbfa6b 7.24.5 run=1 inplace r1: chr-launch: management VRF mgmt: ether1, routing table and service bindings verified
+LOG pr-09cbfa6b 7.24.5 run=1 inplace r1: chr-launch: management on ether1: 172.20.20.2/24, 3fff:172:20:20::2/64, return path in VRF mgmt
+LOG pr-09cbfa6b 7.24.5 run=1 inplace r1: chr-launch: management on ether1 unchanged: 172.20.20.2/24, 3fff:172:20:20::2/64
+RES pr-09cbfa6b 7.24.5 run=2 names build=main rc=0 ros=7.24.5/7.24.5 r1=ready r2=ready r1.import=import_FAILED:_Script_Error:_failure:_already_have_interface_with_such_name_(/interface/list/add;_line_1);_lines_before_the_failing r2.import=import_FAILED:_Script_Error:_failure:_vrf_already_exists:_mgmt_(/ip/vrf/add;_line_1);_lines_before_the_failing r1.list-mgmt=0 r1.br-after=0 r1.addr=0 r2.vrfs=mgmt,main r2.addr=0 ping=received=0
+RES pr-09cbfa6b 7.24.5 run=2 names build=pr rc=0 ros=7.24.5/7.24.5 r1=ready r2=ready r1.import=imported r2.import=imported r1.list-mgmt=1 r1.br-after=1 r1.addr=1 r2.vrfs=mgmt,clab-mgmt,main r2.addr=1 ping=received=3
+RES pr-09cbfa6b 7.24.5 run=2 fresh r1[ssh=1 vrfs=clab-mgmt,main ssh.vrf=clab-mgmt api.vrf=clab-mgmt routes4/6=1/1 e1.addr=1] r1.svc=clab-mgmt,clab-mgmt,clab-mgmt,clab-mgmt,clab-mgmt,Permissiondenied,pleasetryagain.,clab-mgmt,Permissiondenied,pleasetryagain. r1.vrf-on-ether1=1 r1.table= ssh6=1 rest=1 health=healthy/healthy log.vrf=1
+RES pr-09cbfa6b 7.24.5 run=2 life restart-node rc=0 ready r1[ssh=1 vrfs=clab-mgmt,main ssh.vrf=clab-mgmt api.vrf=clab-mgmt routes4/6=1/1 e1.addr=1] ping=received=3 fail=0
+RES pr-09cbfa6b 7.24.5 run=2 life reboot-inside back=20s r1[ssh=1 vrfs=clab-mgmt,main ssh.vrf=clab-mgmt api.vrf=clab-mgmt routes4/6=1/1 e1.addr=1] ping=received=3 health=healthy fail=0
+RES pr-09cbfa6b 7.24.5 run=2 life docker-restart ready r1[ssh=1 vrfs=clab-mgmt,main ssh.vrf=clab-mgmt api.vrf=clab-mgmt routes4/6=1/1 e1.addr=1] ping=received=0 fail=0
+RES pr-09cbfa6b 7.24.5 run=2 save rc=0 saved=2/2 r1.file[comment=clab-mgmt:0 name=clab-mgmt:0 table=clab-mgmt:0 vrf=clab-mgmt:8 list-mgmt:1] r2.file[user-vrf-mgmt:1 name=clab-mgmt:0]
+RES pr-09cbfa6b 7.24.5 run=2 save redeploy rc=0 r1=ready r2=ready r1.import=imported r2.import=imported r1[ssh=1 vrfs=clab-mgmt,main ssh.vrf=clab-mgmt api.vrf=clab-mgmt routes4/6=1/1 e1.addr=1] r1.list-mgmt=1 r1.member=1 r1.labcomm=1 r2.vrfs=mgmt,clab-mgmt,main ping=received=3
+RES pr-09cbfa6b 7.24.5 run=2 save second rc=0 saved=2/2 diff.r1=0 diff.r2=0
+FILE pr-09cbfa6b 7.24.5 run=2 r1 saved by the PR:
+  10:add name=mgmt
+  17:add interface=ether2 list=mgmt
+  24:set ssh vrf=clab-mgmt
+  25:set telnet vrf=clab-mgmt
+  26:set www vrf=clab-mgmt
+  27:set www-ssl vrf=clab-mgmt
+  28:set winbox vrf=clab-mgmt
+  29:set api vrf=clab-mgmt
+  30:set api-ssl vrf=clab-mgmt
+  34:set vrf=clab-mgmt
+RES pr-09cbfa6b 7.24.5 run=2 upgrade main-save rc=0 r1=ready saved=2/2 r1.file[vrf=mgmt:7 lines:36] r2.file[vrf=mgmt:8]
+FILE pr-09cbfa6b 7.24.5 run=2 r1 saved by main:
+  4:/interface bridge
+  6:/interface ethernet
+  9:/interface list
+  10:/ip vrf
+  11:/snmp community
+  13:/ip neighbor discovery-settings
+  15:/interface list member
+  16:/ip address
+  18:/ip dhcp-client
+  19:/ip route
+  20:/ipv6 route
+  21:/ip service
+  22:set ssh vrf=mgmt
+  23:set telnet vrf=mgmt
+  24:set www vrf=mgmt
+  25:set www-ssl vrf=mgmt
+  26:set winbox vrf=mgmt
+  27:set api-ssl vrf=mgmt
+  28:/ipv6 address
+  29:/ipv6 nd
+  30:/snmp
+  31:set vrf=mgmt
+  32:/system identity
+  34:/ip service set [find where name=ftp dynamic=no] vrf=main
+  35:/ip service set [find where name=reverse-proxy dynamic=no] vrf=main
+  36:/ip service set [find where name=api dynamic=no] vrf=main
+RES pr-09cbfa6b 7.24.5 run=2 upgrade pr-deploy=saved rc=0 r1=import-failed r2=import-failed r1.import=import_FAILED:_Script_Error:_input_does_not_match_any_value_of_vrf_(/ip/service/set_(vrf);_line_22);_lines_bef r2.import=import_FAILED:_Script_Error:_input_does_not_match_any_value_of_vrf_(/ip/service/set_(vrf);_line_18);_lines_bef health=starting/starting r1[ssh=1 vrfs=clab-mgmt,main ssh.vrf=clab-mgmt api.vrf=clab-mgmt routes4/6=1/1 e1.addr=1] r1.br-user=1 r1.addr=1 r1.labcomm=1 r1.identity=r1 ping=received=3
+RES pr-09cbfa6b 7.24.5 run=2 upgrade pr-deploy=fixed rc=0 r1=ready r2=ready r1.import=imported r2.import=imported health=healthy/healthy r1[ssh=1 vrfs=clab-mgmt,main ssh.vrf=clab-mgmt api.vrf=main routes4/6=1/1 e1.addr=1] r1.br-user=1 r1.addr=1 r1.labcomm=1 r1.identity=r1 ping=received=3
+RES pr-09cbfa6b 7.24.5 run=2 inplace main=ready restart-by-pr rc=0 r1=ready health=healthy r1[ssh=1 vrfs=mgmt,main ssh.vrf=mgmt api.vrf=main routes4/6=1/1 e1.addr=1] r1.addr=1 ping=received=3
+LOG pr-09cbfa6b 7.24.5 run=2 inplace r1: chr-launch: management VRF mgmt: ether1, routing table and service bindings verified
+LOG pr-09cbfa6b 7.24.5 run=2 inplace r1: chr-launch: management on ether1: 172.20.20.2/24, 3fff:172:20:20::2/64, return path in VRF mgmt
+LOG pr-09cbfa6b 7.24.5 run=2 inplace r1: chr-launch: management on ether1 unchanged: 172.20.20.2/24, 3fff:172:20:20::2/64

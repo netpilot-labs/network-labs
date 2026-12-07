@@ -113,4 +113,23 @@ clean line shows the new path ran.
 |--------|----------------|
 | `link.sh` | `T/t.clab.yml`: r1 `ether2`-r2 `ether2`, r1 `ether3`-a Linux host, r1 `ether5`-r2 `ether3` (r1 `ether4` a gap). Per run, a fresh deploy (running interfaces on both routers, pings, the launcher's CPU over 60 s without QEMU's), `ip link set eth1 down`/`up` in r1 and in r2, the Linux peer down/up, `containerlab stop`/`start --node r2`, `containerlab restart --node r2` (r1's flag sampled every 0.5 s through it), a reboot from inside r1 (REST) while its Linux peer is down, then `docker restart r2` |
 | `linkr.sh` | `T/tr.clab.yml`: 32 data NICs (the PCI-bridge layout where the launcher re-plugs NICs RouterOS missed), r1-r2 on `ether2` and `ether33`. r1's `eth32` set down, r2 rebooted from inside RouterOS: after each reboot r2's `ether33` must stay down, with the re-plug count. Then `eth32` up and the link must follow |
-| `linklib.sh` | The helpers: the REST `running` read, the timed wait, the launcher line counts, the CPU read from the container's cgroup |
+| `linklib.sh` | The helpers: the REST `running` read, the timed wait (`wait_states`: every interface of one action from one timestamp), the RouterOS version the node reports, the launcher line counts, the CPU read from the container's cgroup |
+
+The first PR runs (`results-3671/3671-pr-a.log`, `3671-pr-b.log`) have two flaws. `sudo` dropped `CHR_TAG`, so the
+host labelled 7.26beta7 ran 7.24.5, and the second interface of a two-interface check was timed from a late start.
+`lib.sh` now passes `CHR_TAG` through `sudo` and each `fresh` line prints the version the router reports. The
+`*-rerun.log` files are the same head on the fixed harness and replace them.
+
+## Management VRF named `clab-mgmt` (containerlab PR #3668)
+
+Run against the head of srl-labs/containerlab#3668 (`09cbfa6b`) with `run-3668.sh <label> <tag> <runs>`, one RouterOS
+version per host, the PR binary at `~/clab` and its merge base on main (`efeb508b`) at `~/clab-main`. Results in
+`results-3668/`.
+
+| Script | What it covers |
+|--------|----------------|
+| `vrf.sh` | `U/`: r1 `ether2`-r2 `ether2`. A startup config that names its own interface list and VRF `mgmt`, on main and on the PR. On the PR: the fresh management state, `containerlab restart --node`, a reboot from inside RouterOS, `docker restart`, save then a clean redeploy from the saved files. Then files saved by main deployed by the PR as saved and with `vrf=mgmt` rewritten to `vrf=clab-mgmt`, and a node deployed by main restarted by the PR binary |
+| `sshburst.sh` | The control for refused SSH logins in `vrf.sh` lines: 40 back-to-back logins then `containerlab save`, 3 rounds per build and version. Main and the PR refuse alike, so a `Permissiondenied` value or a `saved=1/2` after a burst of reads is the harness, not the build |
+
+In `vrf.sh` lines a value that reads `Permissiondenied,pleasetryagain.` or is empty is such a refused login. The
+`api` override before `restart --node` was not confirmed applied for that reason, so that line does not show an override kept.
