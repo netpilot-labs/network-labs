@@ -20,7 +20,7 @@ sv() { ros $1 admin admin ":put [/ip service get $2 vrf]" | tr -d ' \n'; }
 vrfs() { ros $1 admin admin ':foreach v in=[/ip vrf find] do={:put [/ip vrf get $v name]}' | tr '\n' ',' | sed 's/,$//'; }
 svcs() { o=; for s in ssh www www-ssl api api-ssl winbox telnet; do o="$o$(sv $1 $s),"; done; echo "$o$(ros $1 admin admin ':put [/snmp get vrf]' | tr -d ' \n')"; }
 ssh6() { sshpass -p admin ssh $SSHO admin@$(sudo docker inspect -f '{{range .NetworkSettings.Networks}}{{.GlobalIPv6Address}}{{end}}' $1) ':put ok' 2>&1 | grep -c ok; }
-imp() { sudo docker logs $1 2>&1 | grep -E 'startup config import' | tail -1 | sed 's/.*startup config //' | cut -c1-110 | tr ' ' '_'; }
+imp() { sudo docker logs $1 2>&1 | grep -E 'startup config import' | tail -1 | sed 's/.*startup config //' | sed 's/; lines before.*//' | tr ' ' '_'; }
 state() { echo "ssh=$(ros $1 admin admin ':put ok' | grep -c ok) vrfs=$(vrfs $1) ssh.vrf=$(sv $1 ssh) api.vrf=$(sv $1 api) routes4/6=$(cnt $1 '/ip route' 'where comment=clab-mgmt')/$(cnt $1 '/ipv6 route' 'where comment=clab-mgmt') e1.addr=$(cnt $1 '/ip address' 'where interface=ether1')"; }
 sudo docker pull -q mikrotik/chr:$V >/dev/null
 for k in $(seq 1 $N); do
