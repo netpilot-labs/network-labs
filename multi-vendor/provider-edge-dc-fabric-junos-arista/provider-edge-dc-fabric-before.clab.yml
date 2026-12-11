@@ -1,0 +1,69 @@
+name: provider-edge-dc-fabric-before
+topology:
+  nodes:
+    EDGE1:
+      kind: juniper_vjunosrouter
+      image: vrnetlab/juniper_vjunos-router:26.2R1.7
+      startup-config: configs/before/EDGE1.txt.partial
+    TRANSIT:
+      kind: arista_ceos
+      image: ceos:4.36.1F
+      startup-config: configs/before/TRANSIT.txt.partial
+    SPINE1:
+      kind: juniper_vjunosswitch
+      image: vrnetlab/juniper_vjunos-switch:26.2R1.7
+      startup-config: configs/before/SPINE1.txt.partial
+    LEAF1-EOS:
+      kind: arista_ceos
+      image: ceos:4.36.1F
+      startup-config: configs/before/LEAF1-EOS.txt.partial
+    LEAF2-JNPR:
+      kind: juniper_vjunosswitch
+      image: vrnetlab/juniper_vjunos-switch:26.2R1.7
+      startup-config: configs/before/LEAF2-JNPR.txt.partial
+    INET-SRV:
+      kind: linux
+      image: ghcr.io/srl-labs/network-multitool:latest
+      exec:
+      - ip link set eth1 mtu 1500
+      - ip addr add 192.0.2.10/24 dev eth1
+      - ip route add 198.18.0.0/15 via 192.0.2.1
+      - ip route add 203.0.113.0/24 via 192.0.2.1
+    TENANT-A1:
+      kind: linux
+      image: ghcr.io/srl-labs/network-multitool:latest
+      exec:
+      - ip link set eth1 mtu 1500
+      - ip addr add 198.18.10.11/24 dev eth1
+      - ip route add 192.0.2.0/24 via 198.18.10.1
+    TENANT-A2:
+      kind: linux
+      image: ghcr.io/srl-labs/network-multitool:latest
+      exec:
+      - ip link set eth1 mtu 1500
+      - ip addr add 198.18.10.12/24 dev eth1
+      - ip route add 192.0.2.0/24 via 198.18.10.1
+    ACME1:
+      kind: linux
+      image: ghcr.io/srl-labs/network-multitool:latest
+      exec:
+      - ip link set eth1 mtu 1500
+      - ip addr add 203.0.113.11/24 dev eth1
+      - ip route add 192.0.2.0/24 via 203.0.113.1
+    ACME2:
+      kind: linux
+      image: ghcr.io/srl-labs/network-multitool:latest
+      exec:
+      - ip link set eth1 mtu 1500
+      - ip addr add 203.0.113.12/24 dev eth1
+      - ip route add 192.0.2.0/24 via 203.0.113.1
+  links:
+    - endpoints: ["EDGE1:ge-0/0/0", "TRANSIT:eth1_1"]
+    - endpoints: ["EDGE1:ge-0/0/1", "LEAF1-EOS:eth1_4"]
+    - endpoints: ["TRANSIT:eth1_2", "INET-SRV:eth1"]
+    - endpoints: ["SPINE1:ge-0/0/0", "LEAF1-EOS:eth1_1"]
+    - endpoints: ["SPINE1:ge-0/0/1", "LEAF2-JNPR:ge-0/0/0"]
+    - endpoints: ["LEAF1-EOS:eth1_2", "TENANT-A1:eth1"]
+    - endpoints: ["LEAF2-JNPR:ge-0/0/1", "TENANT-A2:eth1"]
+    - endpoints: ["LEAF1-EOS:eth1_3", "ACME1:eth1"]
+    - endpoints: ["LEAF2-JNPR:ge-0/0/2", "ACME2:eth1"]

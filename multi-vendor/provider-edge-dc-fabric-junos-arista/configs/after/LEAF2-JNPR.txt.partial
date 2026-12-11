@@ -1,0 +1,97 @@
+system {
+    host-name LEAF2-JNPR;
+}
+interfaces {
+    ge-0/0/0 {
+        description "SPINE1 ge-0/0/1";
+        mtu 9192;
+        unit 0 {
+            family inet {
+                address 10.0.2.1/31;
+            }
+        }
+    }
+    ge-0/0/1 {
+        description "TENANT-A2";
+        unit 0 {
+            family ethernet-switching {
+                interface-mode access;
+                vlan {
+                    members TENANT-A;
+                }
+            }
+        }
+    }
+    ge-0/0/2 {
+        description ACME2;
+        unit 0 {
+            family ethernet-switching {
+                interface-mode access;
+                vlan {
+                    members ACME-HOSTING;
+                }
+            }
+        }
+    }
+    lo0 {
+        unit 0 {
+            family inet {
+                address 10.255.1.12/32;
+            }
+        }
+    }
+}
+routing-options {
+    router-id 10.255.1.12;
+    autonomous-system 65100;
+}
+protocols {
+    ospf {
+        area 0.0.0.0 {
+            interface ge-0/0/0.0 {
+                interface-type p2p;
+            }
+            interface lo0.0 {
+                passive;
+            }
+        }
+    }
+    bgp {
+        group OVERLAY {
+            type internal;
+            local-address 10.255.1.12;
+            family evpn {
+                signaling;
+            }
+            neighbor 10.255.1.1;
+        }
+    }
+    evpn {
+        encapsulation vxlan;
+        vni-options {
+            vni 10020 {
+                vrf-target target:65100:10020;
+            }
+        }
+        extended-vni-list [ 10010 10020 ];
+    }
+}
+switch-options {
+    vtep-source-interface lo0.0;
+    route-distinguisher 10.255.1.12:1;
+    vrf-target target:65100:10010;
+}
+vlans {
+    ACME-HOSTING {
+        vlan-id 20;
+        vxlan {
+            vni 10020;
+        }
+    }
+    TENANT-A {
+        vlan-id 10;
+        vxlan {
+            vni 10010;
+        }
+    }
+}

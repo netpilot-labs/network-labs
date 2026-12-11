@@ -1,0 +1,61 @@
+system {
+    host-name SPINE1;
+}
+interfaces {
+    ge-0/0/0 {
+        description "LEAF1-EOS Et1/1";
+        mtu 9192;
+        unit 0 {
+            family inet {
+                address 10.0.1.0/31;
+            }
+        }
+    }
+    ge-0/0/1 {
+        description "LEAF2-JNPR ge-0/0/0";
+        mtu 9192;
+        unit 0 {
+            family inet {
+                address 10.0.2.0/31;
+            }
+        }
+    }
+    lo0 {
+        unit 0 {
+            family inet {
+                address 10.255.1.1/32;
+            }
+        }
+    }
+}
+routing-options {
+    router-id 10.255.1.1;
+    autonomous-system 65100;
+}
+protocols {
+    ospf {
+        area 0.0.0.0 {
+            interface ge-0/0/0.0 {
+                interface-type p2p;
+            }
+            interface ge-0/0/1.0 {
+                interface-type p2p;
+            }
+            interface lo0.0 {
+                passive;
+            }
+        }
+    }
+    bgp {
+        group OVERLAY {
+            type internal;
+            local-address 10.255.1.1;
+            family evpn {
+                signaling;
+            }
+            cluster 10.255.1.1;
+            neighbor 10.255.1.11;
+            neighbor 10.255.1.12;
+        }
+    }
+}

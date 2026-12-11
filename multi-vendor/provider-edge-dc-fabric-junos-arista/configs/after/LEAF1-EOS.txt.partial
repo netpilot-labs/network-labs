@@ -1,0 +1,101 @@
+service routing protocols model multi-agent
+!
+hostname LEAF1-EOS
+username admin privilege 15 role network-admin secret <set-a-password>
+!
+spanning-tree mode mstp
+!
+vlan 10
+   name TENANT-A
+!
+vlan 20
+   name ACME-HOSTING
+!
+vrf instance PUBLIC
+!
+interface Ethernet1/1
+   description SPINE1 ge-0/0/0
+   mtu 9178
+   no switchport
+   ip address 10.0.1.1/31
+   ip ospf network point-to-point
+!
+interface Ethernet1/2
+   description TENANT-A1
+   switchport access vlan 10
+!
+interface Ethernet1/3
+   description ACME1
+   switchport access vlan 20
+   no shutdown
+!
+interface Ethernet1/4
+   description EDGE1 ge-0/0/1
+   no switchport
+   vrf PUBLIC
+   ip address 198.18.254.1/31
+!
+interface Loopback0
+   ip address 10.255.1.11/32
+!
+interface Vlan10
+   description TENANT-A gateway
+   vrf PUBLIC
+   ip address 198.18.10.1/24
+!
+interface Vlan20
+   description ACME-HOSTING gateway
+   vrf PUBLIC
+   ip address 203.0.113.1/24
+!
+interface Vxlan1
+   vxlan source-interface Loopback0
+   vxlan udp-port 4789
+   vxlan vlan 10 vni 10010
+   vxlan vlan 20 vni 10020
+!
+ip routing
+ip routing vrf PUBLIC
+!
+router ospf 1
+   router-id 10.255.1.11
+   passive-interface Loopback0
+   network 10.0.1.0/31 area 0.0.0.0
+   network 10.255.1.11/32 area 0.0.0.0
+   max-lsa 12000
+!
+router bgp 65100
+   router-id 10.255.1.11
+   neighbor 10.255.1.1 remote-as 65100
+   neighbor 10.255.1.1 update-source Loopback0
+   neighbor 10.255.1.1 send-community extended
+   neighbor 10.255.1.1 description SPINE1-RR
+   !
+   vlan-aware-bundle ACME-HOSTING
+      rd 10.255.1.11:10020
+      route-target both 65100:10020
+      redistribute learned
+      vlan 20
+   !
+   vlan-aware-bundle TENANT-A
+      rd 10.255.1.11:10010
+      route-target both 65100:10010
+      redistribute learned
+      vlan 10
+   !
+   address-family evpn
+      neighbor 10.255.1.1 activate
+   !
+   address-family ipv4
+      no neighbor 10.255.1.1 activate
+   !
+   vrf PUBLIC
+      rd 10.255.1.11:100
+      router-id 10.255.1.11
+      neighbor 198.18.254.0 remote-as 65020
+      neighbor 198.18.254.0 description EDGE1
+      redistribute connected
+      address-family ipv4
+         neighbor 198.18.254.0 activate
+!
+end

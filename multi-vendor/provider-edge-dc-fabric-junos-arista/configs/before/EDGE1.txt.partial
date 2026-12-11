@@ -1,0 +1,87 @@
+system {
+    host-name EDGE1;
+}
+interfaces {
+    ge-0/0/0 {
+        description "TRANSIT AS64500 Et1/1";
+        unit 0 {
+            family inet {
+                address 198.51.100.1/31;
+            }
+        }
+    }
+    ge-0/0/1 {
+        description "LEAF1-EOS Et1/4 fabric border";
+        unit 0 {
+            family inet {
+                address 198.18.254.0/31;
+            }
+        }
+    }
+    lo0 {
+        unit 0 {
+            family inet {
+                address 198.18.255.1/32;
+            }
+        }
+    }
+}
+routing-options {
+    router-id 198.18.255.1;
+    autonomous-system 65020;
+    aggregate {
+        route 198.18.0.0/16;
+    }
+}
+policy-options {
+    policy-statement EXPORT-FABRIC {
+        term DEFAULT {
+            from {
+                protocol bgp;
+                route-filter 0.0.0.0/0 exact;
+            }
+            then accept;
+        }
+        term DENY {
+            then reject;
+        }
+    }
+    policy-statement EXPORT-TRANSIT-LEGACY {
+        term AGGREGATE {
+            from protocol aggregate;
+            then accept;
+        }
+        term LEGACY-DIRECT {
+            from protocol direct;
+            then accept;
+        }
+        term LEGACY-FABRIC {
+            from {
+                protocol bgp;
+                neighbor 198.18.254.1;
+            }
+            then accept;
+        }
+        term DENY {
+            then reject;
+        }
+    }
+}
+protocols {
+    bgp {
+        group TRANSIT {
+            type external;
+            description "Transit AS64500";
+            peer-as 64500;
+            export EXPORT-TRANSIT-LEGACY;
+            neighbor 198.51.100.0;
+        }
+        group FABRIC {
+            type external;
+            description "DC fabric border LEAF1-EOS";
+            peer-as 65100;
+            export EXPORT-FABRIC;
+            neighbor 198.18.254.1;
+        }
+    }
+}
