@@ -31,7 +31,7 @@ sudo containerlab deploy -t provider-edge-dc-fabric-before.clab.yml
 
 Set your own password where the two Arista configs read `<set-a-password>` before you deploy: a cEOS startup config replaces containerlab's default one, login included. The Junos nodes keep containerlab's default login for their kind (`admin`, `admin@123`).
 
-Every router loads its startup config at deploy, and the five hosts get their addresses and routes from the `exec` lines. The vJunos nodes need a few minutes before they forward: poll `show chassis fpc 0` until it reads `Online`.
+Every router loads its startup config at deploy, and the five hosts get their addresses and routes from the `exec` lines. The vJunos nodes take about 20 to 45 minutes after deploy before they forward (measured on a 16 vCPU, 64 GB host): poll `show chassis fpc 0` on each one until it reads `Online`, and run the checks after that.
 
 ```bash
 sudo containerlab destroy -t provider-edge-dc-fabric-before.clab.yml --cleanup
