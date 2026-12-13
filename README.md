@@ -10,6 +10,15 @@ Tested network labs you can copy and deploy: the containerlab topology, the devi
 
 Need a lab for a change, a design review, a certification or a customer demo? Find it below, clone the repo and run one command. Each lab also links to the prompt that builds it in [NetPilot](https://www.netpilot.io), where an AI agent builds the same lab in the browser with nothing to install. All the prompts are in [example-prompts](https://github.com/netpilot-labs/example-prompts).
 
+## Find a lab by task
+
+- **Rehearse a network migration before the cutover:** [cisco-to-arista-distribution-swap](multi-vendor/cisco-to-arista-distribution-swap) · [router-swap-control-plane-flood](multi-vendor/router-swap-control-plane-flood)
+- **Test a network change before production:** [provider-edge-dc-fabric-junos-arista](multi-vendor/provider-edge-dc-fabric-junos-arista)
+- **Validate a network design before you build it:** [evpn-vxlan-arista-nokia-cisco-edge](multi-vendor/evpn-vxlan-arista-nokia-cisco-edge) · [dual-isp-bgp-edge-cisco-juniper](multi-vendor/dual-isp-bgp-edge-cisco-juniper) · [srv6-core-xrd-vjunos-srlinux](multi-vendor/srv6-core-xrd-vjunos-srlinux)
+- **Reproduce and fix a fault, or run a troubleshooting interview or course:** [ccna-ospf-mtu](cisco/ccna-ospf-mtu) · [hub-spoke-ospf](cisco/hub-spoke-ospf) · [interview-ospf-bgp-troubleshooting](cisco/interview-ospf-bgp-troubleshooting) · [course-lab-planted-faults-cisco-arista](multi-vendor/course-lab-planted-faults-cisco-arista)
+- **Practise for a certification:** [ccna-ospf-mtu](cisco/ccna-ospf-mtu) (CCNA) · [jncia-practice](juniper/jncia-practice) (JNCIA-Junos) · [mtcna-practice](mikrotik/mtcna-practice) (MTCNA)
+- **No Linux host?** Each lab's prompt builds the same lab in the browser in [NetPilot](https://www.netpilot.io): a cloud alternative to running GNS3, EVE-NG or containerlab yourself.
+
 ## The labs
 
 | Lab | Vendor | What it builds | Cert | Image | Tested on | Prompt | Tutorial |
