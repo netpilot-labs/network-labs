@@ -1,0 +1,38 @@
+# A Cisco Nexus VXLAN EVPN fabric on real NX-OS: one spine as the iBGP EVPN route reflector, two leaves as VTEPs,
+# VLAN 10 on VNI 10010 with an anycast gateway, a Linux host on each leaf.
+# The configs are the ones an AI agent wrote and deployed from one prompt in a recorded run on Nexus 9000v, NX-OS 10.3(10)
+# (https://github.com/netpilot-labs/example-prompts/blob/main/data-center/cisco-nexus-vxlan-evpn-fabric.md).
+name: nexus-vxlan-evpn-fabric
+
+topology:
+  kinds:
+    cisco_n9kv:
+      image: vrnetlab/cisco_n9kv:10.3.10.M
+  nodes:
+    spine1:
+      kind: cisco_n9kv
+      startup-config: spine1.partial.cfg
+    leaf1:
+      kind: cisco_n9kv
+      startup-config: leaf1.partial.cfg
+    leaf2:
+      kind: cisco_n9kv
+      startup-config: leaf2.partial.cfg
+    host1:
+      kind: linux
+      image: ghcr.io/srl-labs/network-multitool:latest
+      exec:
+        - ip link set eth1 mtu 1500
+        - ip addr add 192.168.10.11/24 dev eth1
+    host2:
+      kind: linux
+      image: ghcr.io/srl-labs/network-multitool:latest
+      exec:
+        - ip link set eth1 mtu 1500
+        - ip addr add 192.168.10.12/24 dev eth1
+
+  links:
+    - endpoints: ["spine1:Ethernet1/1", "leaf1:Ethernet1/1"]
+    - endpoints: ["spine1:Ethernet1/2", "leaf2:Ethernet1/1"]
+    - endpoints: ["leaf1:Ethernet1/2", "host1:eth1"]
+    - endpoints: ["leaf2:Ethernet1/2", "host2:eth1"]
