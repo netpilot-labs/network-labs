@@ -1,0 +1,59 @@
+username clab
+ group root-lr
+ group cisco-support
+ secret <set-a-password>
+!
+ssh server v2
+!
+hostname xr3
+interface Loopback0
+ ipv4 address 10.255.0.3 255.255.255.255
+!
+interface GigabitEthernet0/0/0/0
+ description core to xr2
+ ipv4 address 10.0.23.1 255.255.255.254
+!
+interface GigabitEthernet0/0/0/1
+ description core to xr1 (fiber span F-17)
+ ipv4 address 10.0.13.1 255.255.255.254
+!
+interface GigabitEthernet0/0/0/2
+ description service lan
+ ipv4 address 198.51.100.1 255.255.255.0
+!
+router isis CORE
+ is-type level-2-only
+ net 49.0001.0102.5500.0003.00
+ address-family ipv4 unicast
+  metric-style wide
+ !
+ interface Loopback0
+  passive
+  address-family ipv4 unicast
+ !
+ interface GigabitEthernet0/0/0/0
+  point-to-point
+  address-family ipv4 unicast
+   metric 10
+ !
+ interface GigabitEthernet0/0/0/1
+  point-to-point
+  address-family ipv4 unicast
+   metric 1000
+!
+router bgp 65100
+ bgp router-id 10.255.0.3
+ address-family ipv4 unicast
+  network 198.51.100.0/24
+ !
+ neighbor 10.255.0.1
+  remote-as 65100
+  update-source Loopback0
+  address-family ipv4 unicast
+   next-hop-self
+ !
+ neighbor 10.255.0.2
+  remote-as 65100
+  update-source Loopback0
+  address-family ipv4 unicast
+   next-hop-self
