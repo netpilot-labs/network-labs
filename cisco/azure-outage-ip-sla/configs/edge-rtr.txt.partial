@@ -1,0 +1,32 @@
+hostname EDGE-RTR
+!
+no ip domain lookup
+!
+interface Ethernet0/1
+ description OFFICE-LAN
+ ip address 10.0.10.1 255.255.255.0
+ no shutdown
+!
+interface Ethernet0/2
+ description TO-WEB-PRIMARY (primary region)
+ ip address 10.0.1.1 255.255.255.252
+ no shutdown
+!
+interface Ethernet0/3
+ description TO-WEB-BACKUP (backup region)
+ ip address 10.0.2.1 255.255.255.252
+ no shutdown
+!
+ip sla 1
+ icmp-echo 10.0.1.2 source-interface Ethernet0/2
+  threshold 1000
+  timeout 1000
+  frequency 3
+ip sla schedule 1 life forever start-time now
+!
+track 1 ip sla 1 reachability
+ delay down 3 up 3
+!
+ip route 203.0.113.10 255.255.255.255 10.0.1.2 name PRIMARY-REGION track 1
+ip route 203.0.113.10 255.255.255.255 10.0.2.2 250 name BACKUP-REGION
+!

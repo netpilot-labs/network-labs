@@ -1,0 +1,40 @@
+# The Azure outage, seen from a customer's edge: a Cisco router whose IP SLA ping check never fails over when the service freezes.
+# configs/edge-rtr.txt.partial is the ping check from the recorded NetPilot run. fix.txt is the page check that replaced it.
+# Made-up network and addresses. Cisco IOL 17.12.1, as in the run.
+name: azure-outage-ip-sla
+topology:
+  nodes:
+    edge-rtr:
+      kind: cisco_iol
+      image: vrnetlab/cisco_iol:17.12.1
+      startup-config: configs/edge-rtr.txt.partial
+    office-pc:
+      kind: linux
+      image: ghcr.io/srl-labs/network-multitool:latest
+      exec:
+      - ip link set eth1 mtu 1500
+      - ip addr add 10.0.10.10/24 dev eth1
+      - ip route add 10.0.0.0/8 via 10.0.10.1
+      - ip route add 203.0.113.0/24 via 10.0.10.1
+    web-primary:
+      kind: linux
+      image: ghcr.io/srl-labs/network-multitool:latest
+      exec:
+      - ip link set eth1 mtu 1500
+      - ip addr add 10.0.1.2/30 dev eth1
+      - ip addr add 203.0.113.10/32 dev lo
+      - ip route add 10.0.0.0/8 via 10.0.1.1
+      - sh -c "echo PRIMARY-REGION > /usr/share/nginx/html/region.txt"
+    web-backup:
+      kind: linux
+      image: ghcr.io/srl-labs/network-multitool:latest
+      exec:
+      - ip link set eth1 mtu 1500
+      - ip addr add 10.0.2.2/30 dev eth1
+      - ip addr add 203.0.113.10/32 dev lo
+      - ip route add 10.0.0.0/8 via 10.0.2.1
+      - sh -c "echo BACKUP-REGION > /usr/share/nginx/html/region.txt"
+  links:
+    - endpoints: ["edge-rtr:Ethernet0/1", "office-pc:eth1"]
+    - endpoints: ["edge-rtr:Ethernet0/2", "web-primary:eth1"]
+    - endpoints: ["edge-rtr:Ethernet0/3", "web-backup:eth1"]

@@ -1,0 +1,17 @@
+ip access-list extended SLA-PRIMARY-PIN
+ permit tcp host 10.0.1.1 host 203.0.113.10 eq www
+route-map SLA-PIN-PRIMARY permit 10
+ match ip address SLA-PRIMARY-PIN
+ set ip next-hop 10.0.1.2
+ set interface Null0
+ip local policy route-map SLA-PIN-PRIMARY
+ip sla 2
+ http get http://203.0.113.10/region.txt source-ip 10.0.1.1
+ timeout 3000
+ threshold 3000
+ip sla schedule 2 life forever start-time now
+track 2 ip sla 2 reachability
+ delay down 3 up 30
+ip route 203.0.113.10 255.255.255.255 10.0.1.2 track 2 name PRIMARY-REGION
+no track 1
+no ip sla 1
