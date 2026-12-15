@@ -41,7 +41,7 @@ Check in this order, underlay first, then the overlay, then the data plane:
 
 ```
 spine1# show ip ospf neighbors           ! 2 neighbors, both FULL
-spine1# show bgp l2vpn evpn summary      ! 10.255.0.11 and 10.255.0.12 up, 3 prefixes each
+spine1# show bgp l2vpn evpn summary      ! 10.255.0.11 and 10.255.0.12 up, a prefix count on each (it grows as the hosts send traffic)
 leaf1#  show nve peers                   ! 10.255.1.12 Up, learn type CP
 leaf1#  show nve vni                     ! 10010 L2 Up, 50000 L3 Up
 leaf2#  show bgp l2vpn evpn              ! both host MACs as [2] routes
@@ -51,7 +51,7 @@ leaf2#  show bgp l2vpn evpn              ! both host MACs as [2] routes
 docker exec clab-nexus-vxlan-evpn-fabric-host1 ping -c 3 192.168.10.12
 ```
 
-NX-OS drops a startup line it cannot apply without an error, so read `show running-config` back on each switch before you trust the fabric. The host MACs show up in EVPN only after the hosts send traffic: ping first, then read the type-2 routes.
+NX-OS drops a startup line it cannot apply without an error, so read `show running-config` back on each switch before you trust the fabric. The host MACs show up in EVPN only after the hosts send traffic: ping first, then read the type-2 routes. After host1's ping the spine typically reads 3 prefixes from leaf1 and 2 from leaf2, not 3 each: leaf1 learns host1's IP from its ARP request, while host2 only answers that ARP, so leaf2 advertises host2's MAC route without a MAC+IP route. That is normal NX-OS behaviour, not a broken fabric.
 
 ## Tested on
 
