@@ -57,3 +57,7 @@ Changes from the run, for portability: the configs are the files pasted into the
 ## Tutorial
 
 [BGP troubleshooting: rebuild the broken network and prove the fix](https://www.netpilot.io/blog/bgp-troubleshooting-reproduce-the-fault)
+
+## Video
+
+[Cisco BGP Is Up, but Half the Office Can't Reach the Branch](https://www.youtube.com/watch?v=AItJFVLxD3E): the run, from the pasted configs to the fix proven from both floors.
