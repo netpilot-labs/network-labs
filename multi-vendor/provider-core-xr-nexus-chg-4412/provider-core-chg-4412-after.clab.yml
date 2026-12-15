@@ -1,0 +1,43 @@
+name: provider-core-chg-4412-after
+topology:
+  nodes:
+    xr1:
+      kind: cisco_xrd
+      image: ios-xr/xrd-control-plane:26.2.1
+      startup-config: configs/after/xr1.txt.partial
+    xr2:
+      kind: cisco_xrd
+      image: ios-xr/xrd-control-plane:26.2.1
+      startup-config: configs/after/xr2.txt.partial
+    xr3:
+      kind: cisco_xrd
+      image: ios-xr/xrd-control-plane:26.2.1
+      startup-config: configs/after/xr3.txt.partial
+    nx1:
+      kind: cisco_n9kv
+      image: vrnetlab/cisco_n9kv:10.3.10.M
+      startup-config: configs/after/nx1.txt.partial
+    h1:
+      kind: linux
+      image: ghcr.io/srl-labs/network-multitool:latest
+      exec:
+      - ip link set eth1 mtu 1500
+      - ip addr add 172.20.10.10/24 dev eth1
+      - ip route add 198.51.100.0/24 via 172.20.10.1
+      - ip route add 10.0.0.0/8 via 172.20.10.1
+    h2:
+      kind: linux
+      image: ghcr.io/srl-labs/network-multitool:latest
+      exec:
+      - ip link set eth1 mtu 1500
+      - ip addr add 198.51.100.10/24 dev eth1
+      - ip route add 172.20.0.0/16 via 198.51.100.1
+      - ip route add 10.0.0.0/8 via 198.51.100.1
+  links:
+    - endpoints: ["xr1:Gi0-0-0-0", "xr2:Gi0-0-0-0"]
+    - endpoints: ["xr1:Gi0-0-0-1", "xr3:Gi0-0-0-1"]
+    - endpoints: ["xr2:Gi0-0-0-1", "xr3:Gi0-0-0-0"]
+    - endpoints: ["xr1:Gi0-0-0-2", "nx1:Ethernet1/1"]
+    - endpoints: ["xr2:Gi0-0-0-2", "nx1:Ethernet1/2"]
+    - endpoints: ["xr3:Gi0-0-0-2", "h2:eth1"]
+    - endpoints: ["nx1:Ethernet1/3", "h1:eth1"]

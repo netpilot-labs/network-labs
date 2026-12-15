@@ -1,0 +1,46 @@
+hostname nx1
+feature bgp
+feature interface-vlan
+vlan 10
+  name dc-servers
+interface Vlan10
+  no shutdown
+  ip address 172.20.10.1/24
+interface Ethernet1/1
+  description uplink xr1
+  no switchport
+  ip address 10.1.1.1/31
+  no shutdown
+interface Ethernet1/2
+  description uplink xr2
+  no switchport
+  ip address 10.1.2.1/31
+  no shutdown
+interface Ethernet1/3
+  description h1
+  switchport
+  switchport access vlan 10
+  no shutdown
+ip prefix-list DC-AGG seq 5 permit 172.20.0.0/16
+route-map PREFER-XR1 permit 10
+  set local-preference 200
+route-map PREFER-XR2 permit 10
+  set local-preference 200
+route-map DC-OUT permit 10
+  match ip address prefix-list DC-AGG
+router bgp 65200
+  router-id 10.255.1.1
+  address-family ipv4 unicast
+    network 172.20.10.0/24
+    aggregate-address 172.20.0.0/16 summary-only
+  neighbor 10.1.1.0
+    remote-as 65100
+    description xr1
+    address-family ipv4 unicast
+      route-map DC-OUT out
+  neighbor 10.1.2.0
+    remote-as 65100
+    description xr2
+    address-family ipv4 unicast
+      route-map PREFER-XR2 in
+      route-map DC-OUT out

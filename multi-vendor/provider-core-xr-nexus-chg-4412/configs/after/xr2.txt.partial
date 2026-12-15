@@ -1,0 +1,81 @@
+username clab
+ group root-lr
+ group cisco-support
+ secret <set-a-password>
+!
+ssh server v2
+!
+hostname xr2
+interface Loopback0
+ ipv4 address 10.255.0.2 255.255.255.255
+!
+interface GigabitEthernet0/0/0/0
+ description core to xr1
+ ipv4 address 10.0.12.1 255.255.255.254
+!
+interface GigabitEthernet0/0/0/1
+ description core to xr3
+ ipv4 address 10.0.23.0 255.255.255.254
+!
+interface GigabitEthernet0/0/0/2
+ description dc edge nx1
+ ipv4 address 10.1.2.0 255.255.255.254
+!
+route-policy PASS
+  pass
+end-policy
+!
+prefix-set DC-SERVICE-PREFIXES
+  198.51.100.0/24
+end-set
+!
+route-policy TO-DC
+  if destination in DC-SERVICE-PREFIXES then
+    pass
+  else
+    drop
+  endif
+end-policy
+!
+router isis CORE
+ is-type level-2-only
+ net 49.0001.0102.5500.0002.00
+ address-family ipv4 unicast
+  metric-style wide
+ !
+ interface Loopback0
+  passive
+  address-family ipv4 unicast
+ !
+ interface GigabitEthernet0/0/0/0
+  point-to-point
+  address-family ipv4 unicast
+   metric 10
+ !
+ interface GigabitEthernet0/0/0/1
+  point-to-point
+  address-family ipv4 unicast
+   metric 10
+!
+router bgp 65100
+ bgp router-id 10.255.0.2
+ address-family ipv4 unicast
+ !
+ neighbor 10.255.0.1
+  remote-as 65100
+  update-source Loopback0
+  address-family ipv4 unicast
+   next-hop-self
+ !
+ neighbor 10.255.0.3
+  remote-as 65100
+  update-source Loopback0
+  address-family ipv4 unicast
+   next-hop-self
+ !
+ neighbor 10.1.2.1
+  remote-as 65200
+  description nx1
+  address-family ipv4 unicast
+   route-policy PASS in
+   route-policy TO-DC out
