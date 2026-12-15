@@ -1,0 +1,45 @@
+# A branch cutover's BGP fault on Cisco IOS and Arista EOS: every session up, half the office cut off from the branch.
+# The configs in configs/ are the fault state, as pasted into the recorded NetPilot run. fix.txt holds the fix.
+# Made-up network and addresses. Cisco IOL 17.12.1 and Arista cEOS 4.36.1F, as in the run.
+name: bgp-next-hop-branch-fault
+topology:
+  nodes:
+    r1:
+      kind: cisco_iol
+      image: vrnetlab/cisco_iol:17.12.1
+      startup-config: configs/r1.txt.partial
+    r2:
+      kind: cisco_iol
+      image: vrnetlab/cisco_iol:17.12.1
+      startup-config: configs/r2.txt.partial
+    br1:
+      kind: arista_ceos
+      image: ceos:4.36.1F
+      startup-config: configs/br1.txt.partial
+    h1:
+      kind: linux
+      image: ghcr.io/srl-labs/network-multitool:latest
+      exec:
+      - ip link set eth1 mtu 1500
+      - ip addr add 10.10.1.10/24 dev eth1
+      - ip route add 10.0.0.0/8 via 10.10.1.1
+    h2:
+      kind: linux
+      image: ghcr.io/srl-labs/network-multitool:latest
+      exec:
+      - ip link set eth1 mtu 1500
+      - ip addr add 10.10.2.10/24 dev eth1
+      - ip route add 10.0.0.0/8 via 10.10.2.1
+    h3:
+      kind: linux
+      image: ghcr.io/srl-labs/network-multitool:latest
+      exec:
+      - ip link set eth1 mtu 1500
+      - ip addr add 10.20.30.10/24 dev eth1
+      - ip route add 10.0.0.0/8 via 10.20.30.1
+  links:
+    - endpoints: ["r1:Ethernet0/1", "br1:eth1"]
+    - endpoints: ["r1:Ethernet0/2", "r2:Ethernet0/1"]
+    - endpoints: ["r1:Ethernet0/3", "h1:eth1"]
+    - endpoints: ["r2:Ethernet0/2", "h2:eth1"]
+    - endpoints: ["br1:eth2", "h3:eth1"]

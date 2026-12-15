@@ -1,0 +1,14 @@
+! The fix, applied on r1 only in the recorded run (nothing changes on r2 or br1)
+router bgp 65010
+ address-family ipv4
+  neighbor 10.255.10.2 next-hop-self
+ exit-address-family
+end
+clear ip bgp 10.255.10.2 soft out
+!
+! Check on r2: show ip bgp 10.20.30.0 shows the best path with next hop 10.255.10.1,
+! and show ip route 10.20.30.10 is known via bgp 65010.
+!
+! Rollback on r1: the same address-family, no neighbor 10.255.10.2 next-hop-self, then the same soft clear.
+!
+! The other fix: put the branch circuit 10.0.0.0/30 into OSPF on r1 as a passive interface.

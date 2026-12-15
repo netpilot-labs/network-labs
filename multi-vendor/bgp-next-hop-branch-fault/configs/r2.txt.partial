@@ -1,0 +1,31 @@
+hostname r2
+interface Loopback0
+ ip address 10.255.10.2 255.255.255.255
+!
+interface Ethernet0/1
+ description core to r1
+ ip address 10.10.12.2 255.255.255.252
+ no shutdown
+!
+interface Ethernet0/2
+ description users floor 2
+ ip address 10.10.2.1 255.255.255.0
+ no shutdown
+!
+router ospf 1
+ router-id 10.255.10.2
+ network 10.255.10.2 0.0.0.0 area 0
+ network 10.10.12.0 0.0.0.3 area 0
+ network 10.10.2.0 0.0.0.255 area 0
+!
+router bgp 65010
+ bgp router-id 10.255.10.2
+ bgp log-neighbor-changes
+ neighbor 10.255.10.1 remote-as 65010
+ neighbor 10.255.10.1 update-source Loopback0
+ !
+ address-family ipv4
+  neighbor 10.255.10.1 activate
+ exit-address-family
+!
+end

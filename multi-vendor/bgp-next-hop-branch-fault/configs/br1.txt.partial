@@ -1,0 +1,23 @@
+hostname br1
+ip routing
+!
+interface Loopback0
+   ip address 10.255.20.1/32
+!
+interface Ethernet1
+   description hq circuit to r1
+   no switchport
+   ip address 10.0.0.2/30
+!
+interface Ethernet2
+   description branch servers
+   no switchport
+   ip address 10.20.30.1/24
+!
+router bgp 65020
+   router-id 10.255.20.1
+   neighbor 10.0.0.1 remote-as 65010
+   neighbor 10.0.0.1 description hq r1
+   network 10.20.30.0/24
+!
+end
