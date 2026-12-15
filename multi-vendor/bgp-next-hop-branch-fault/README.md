@@ -23,7 +23,7 @@ cd network-labs/multi-vendor/bgp-next-hop-branch-fault
 sudo containerlab deploy -t bgp-next-hop-branch-fault.clab.yml
 ```
 
-Cisco IOL and Arista cEOS are bring your own images: the [Cisco](../../cisco) and [Arista](../../arista) READMEs say how to get and build each one. The configs carry no login, as running configs pasted into a ticket rarely do: each router keeps containerlab's default login for its kind. Set your own before you share the lab.
+Cisco IOL and Arista cEOS are bring your own images: the [Cisco](../../cisco) and [Arista](../../arista) READMEs say how to get and build each one. The pasted configs carried no login, as running configs pasted into a ticket rarely do: the Cisco routers keep containerlab's default login for their kind. A cEOS startup config replaces the default one, so br1's file adds back the `admin` user (password `admin`) and eAPI, as the [Arista README](../../arista) explains. Set your own before you share the lab.
 
 ## See the fault
 
@@ -48,7 +48,7 @@ The recorded NetPilot run on 2026-12-13: Cisco IOL 17.12.1, Arista cEOS 4.36.1F 
 - r2 held 10.20.30.0/24 with next hop 10.0.0.2 inaccessible and no best path, and had no route to the server
 - After the fix on r1: 6 checks passed and 0 failed, h2 to h3 5 of 5, h3 back to h1 and h2 5 of 5, r2's best path via 10.255.10.1, and the internal BGP session never reset
 
-Changes from the run, for portability: the configs are the files pasted into the run, saved as containerlab startup partials so each router keeps containerlab's management and login, and the hosts take their addresses from `exec` lines. This package was not redeployed as a whole.
+Changes from the run, for portability: the configs are the files pasted into the run, saved as containerlab startup partials so each Cisco router keeps containerlab's management and login, br1 with the `admin` user and eAPI added back, and the hosts take their addresses from `exec` lines. This package was not redeployed as a whole.
 
 ## Build it from one prompt
 

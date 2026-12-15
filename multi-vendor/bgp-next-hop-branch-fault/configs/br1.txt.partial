@@ -1,4 +1,7 @@
 hostname br1
+!
+username admin privilege 15 role network-admin secret admin
+!
 ip routing
 !
 interface Loopback0
@@ -19,5 +22,8 @@ router bgp 65020
    neighbor 10.0.0.1 remote-as 65010
    neighbor 10.0.0.1 description hq r1
    network 10.20.30.0/24
+!
+management api http-commands
+   no shutdown
 !
 end
