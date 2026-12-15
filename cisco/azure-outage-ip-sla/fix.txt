@@ -7,8 +7,8 @@ route-map SLA-PIN-PRIMARY permit 10
 ip local policy route-map SLA-PIN-PRIMARY
 ip sla 2
  http get http://203.0.113.10/region.txt source-ip 10.0.1.1
- timeout 3000
  threshold 3000
+ timeout 3000
 ip sla schedule 2 life forever start-time now
 track 2 ip sla 2 reachability
  delay down 3 up 30
