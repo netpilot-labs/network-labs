@@ -70,6 +70,8 @@ You bring the Nexus 9000v image yourself: it is Cisco's software, under Cisco's 
 
 [The prompt](https://github.com/netpilot-labs/example-prompts/blob/main/data-center/cisco-nexus-vxlan-evpn-fabric.md) states this fabric in plain words, builds it in [NetPilot](https://www.netpilot.io/cisco-nexus-lab) on real NX-OS with no server of your own, and proves each layer on the switches.
 
+The [tutorial](https://www.netpilot.io/blog/cisco-nexus-vxlan-evpn-lab) walks through every NX-OS line and show command from the recorded run, and the [video](https://www.youtube.com/watch?v=PAyavaA6fs0) shows the build and the checks.
+
 ## License
 
 BSD 3-Clause. The topology and configs are by the NetPilot team. NetPilot is AI for network engineers: https://www.netpilot.io
