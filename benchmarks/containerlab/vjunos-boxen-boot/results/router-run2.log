@@ -1,0 +1,124 @@
+host 8 vCPU model name	: Intel(R) Xeon(R) CPU @ 2.80GHz 7.0.0-1021-gcp clab 0.83.0 docker 27.5.1
+FIX fpair1 router n1 healthy_s=925 longest_console_gap_s=381 healthy running exit=0 restarts=0
+FIX fpair1 router n2 healthy_s=1063 longest_console_gap_s=396 healthy running exit=0 restarts=0
+FIX fpair1 router n1 retry_prompts=0 daemon_msg=0
+FIX fpair1 router n1 vm_starts=1 running healthy restarts=0
+Junos: 26.2R1.7
+                     Temp  CPU Utilization (%)   CPU Utilization (%)  Memory    Utilization (%)
+Slot State            (C)  Total  Interrupt      1min   5min   15min  DRAM (MB) Heap     Buffer
+  0  Online           Testing  20         0       22     12      5    1023       28          0
+  1  Empty           
+  2  Empty           
+  3  Empty           
+  4  Empty           
+  5  Empty           
+  6  Empty           
+  7  Empty           
+  8  Empty           
+  9  Empty           
+ 10  Empty           
+ 11  Empty           
+admin@n1# commit and-quit 
+commit complete
+FIX fpair1 router n2 retry_prompts=0 daemon_msg=2
+FIX fpair1 router n2 vm_starts=1 running healthy restarts=0
+Junos: 26.2R1.7
+                     Temp  CPU Utilization (%)   CPU Utilization (%)  Memory    Utilization (%)
+Slot State            (C)  Total  Interrupt      1min   5min   15min  DRAM (MB) Heap     Buffer
+  0  Present          Testing
+  1  Empty           
+  2  Empty           
+  3  Empty           
+  4  Empty           
+  5  Empty           
+  6  Empty           
+  7  Empty           
+  8  Empty           
+  9  Empty           
+ 10  Empty           
+ 11  Empty           
+admin@n2# commit and-quit 
+commit complete
+FIX fpair1 router PING after_healthy_s=66 5 packets transmitted, 5 packets received, 0% packet loss
+  0  Online           Testing  31         0       29     23     11    1023       28          0
+  0  Online           Testing  32         0       29     11      4    1023       28          0
+FIX fsingle1 router n1 healthy_s=1014 longest_console_gap_s=406 healthy running exit=0 restarts=0
+FIX fsingle1 router n1 retry_prompts=0 daemon_msg=1
+FIX fsingle1 router n1 vm_starts=1 running healthy restarts=0
+Junos: 26.2R1.7
+                     Temp  CPU Utilization (%)   CPU Utilization (%)  Memory    Utilization (%)
+Slot State            (C)  Total  Interrupt      1min   5min   15min  DRAM (MB) Heap     Buffer
+  0  Online           Testing  24         0       21      6      2    1023       28          0
+  1  Empty           
+  2  Empty           
+  3  Empty           
+  4  Empty           
+  5  Empty           
+  6  Empty           
+  7  Empty           
+  8  Empty           
+  9  Empty           
+ 10  Empty           
+ 11  Empty           
+FIX fpair2 router n1 healthy_s=905 longest_console_gap_s=371 healthy running exit=0 restarts=0
+FIX fpair2 router n2 healthy_s=1093 longest_console_gap_s=417 healthy running exit=0 restarts=0
+FIX fpair2 router n1 retry_prompts=0 daemon_msg=0
+FIX fpair2 router n1 vm_starts=1 running healthy restarts=0
+Junos: 26.2R1.7
+                     Temp  CPU Utilization (%)   CPU Utilization (%)  Memory    Utilization (%)
+Slot State            (C)  Total  Interrupt      1min   5min   15min  DRAM (MB) Heap     Buffer
+  0  Online           Testing  34         0       25     16      7    1023       28          0
+  1  Empty           
+  2  Empty           
+  3  Empty           
+  4  Empty           
+  5  Empty           
+  6  Empty           
+  7  Empty           
+  8  Empty           
+  9  Empty           
+ 10  Empty           
+ 11  Empty           
+admin@n1# commit and-quit 
+commit complete
+FIX fpair2 router n2 retry_prompts=0 daemon_msg=2
+FIX fpair2 router n2 vm_starts=1 running healthy restarts=0
+Junos: 26.2R1.7
+                     Temp  CPU Utilization (%)   CPU Utilization (%)  Memory    Utilization (%)
+Slot State            (C)  Total  Interrupt      1min   5min   15min  DRAM (MB) Heap     Buffer
+  0  Present          Testing
+  1  Empty           
+  2  Empty           
+  3  Empty           
+  4  Empty           
+  5  Empty           
+  6  Empty           
+  7  Empty           
+  8  Empty           
+  9  Empty           
+ 10  Empty           
+ 11  Empty           
+admin@n2# commit and-quit 
+commit complete
+FIX fpair2 router PING after_healthy_s=68 5 packets transmitted, 5 packets received, 0% packet loss
+  0  Online           Testing  31         0       27     22     12    1023       28          0
+Connection timed out during banner exchange
+FIX fsingle2 router n1 healthy_s=948 longest_console_gap_s=401 healthy running exit=0 restarts=0
+FIX fsingle2 router n1 retry_prompts=0 daemon_msg=1
+FIX fsingle2 router n1 vm_starts=1 running healthy restarts=0
+Junos: 26.2R1.7
+                     Temp  CPU Utilization (%)   CPU Utilization (%)  Memory    Utilization (%)
+Slot State            (C)  Total  Interrupt      1min   5min   15min  DRAM (MB) Heap     Buffer
+  0  Present          Testing
+  1  Empty           
+  2  Empty           
+  3  Empty           
+  4  Empty           
+  5  Empty           
+  6  Empty           
+  7  Empty           
+  8  Empty           
+  9  Empty           
+ 10  Empty           
+ 11  Empty           
+ALLDONE

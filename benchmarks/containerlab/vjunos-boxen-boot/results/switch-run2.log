@@ -1,0 +1,108 @@
+host 8 vCPU model name	: Intel(R) Xeon(R) CPU @ 2.80GHz 7.0.0-1021-gcp clab 0.83.0 docker 27.5.1
+FIX fpair1 switch n2 healthy_s=1183 longest_console_gap_s=592 healthy running exit=0 restarts=0
+FIX fpair1 switch n1 healthy_s=1234 longest_console_gap_s=592 healthy running exit=0 restarts=0
+FIX fpair1 switch n1 retry_prompts=0 daemon_msg=0
+FIX fpair1 switch n1 vm_starts=1 running healthy restarts=0
+Junos: 26.2R1.7
+                     Temp  CPU Utilization (%)   CPU Utilization (%)  Memory    Utilization (%)
+Slot State            (C)  Total  Interrupt      1min   5min   15min  DRAM (MB) Heap     Buffer
+  0  Offline         ---Restarting unresponsive board---
+  1  Empty           
+  2  Empty           
+  3  Empty           
+  4  Empty           
+  5  Empty           
+  6  Empty           
+  7  Empty           
+  8  Empty           
+  9  Empty           
+ 10  Empty           
+ 11  Empty           
+admin@n1# commit and-quit 
+commit complete
+FIX fpair1 switch n2 retry_prompts=0 daemon_msg=1
+FIX fpair1 switch n2 vm_starts=1 running healthy restarts=0
+Junos: 26.2R1.7
+                     Temp  CPU Utilization (%)   CPU Utilization (%)  Memory    Utilization (%)
+Slot State            (C)  Total  Interrupt      1min   5min   15min  DRAM (MB) Heap     Buffer
+  0  Online           Testing  27         0       24     14      6    1023       28          0
+  1  Empty           
+  2  Empty           
+  3  Empty           
+  4  Empty           
+  5  Empty           
+  6  Empty           
+  7  Empty           
+  8  Empty           
+  9  Empty           
+ 10  Empty           
+ 11  Empty           
+admin@n2# commit and-quit 
+commit complete
+ping: sendto: Can't assign requested address
+ping: sendto: Can't assign requested address
+ping: sendto: Can't assign requested address
+ping: sendto: Can't assign requested address
+ping: sendto: Can't assign requested address
+ping: sendto: Can't assign requested address
+ping: sendto: Can't assign requested address
+ping: sendto: Can't assign requested address
+ping: sendto: Can't assign requested address
+ping: sendto: Can't assign requested address
+ping: sendto: Can't assign requested address
+ping: sendto: Can't assign requested address
+ping: sendto: Can't assign requested address
+ping: sendto: Can't assign requested address
+ping: sendto: Can't assign requested address
+ping: sendto: Can't assign requested address
+ping: sendto: Can't assign requested address
+ping: sendto: Can't assign requested address
+ping: sendto: Can't assign requested address
+ping: sendto: Can't assign requested address
+ping: sendto: Can't assign requested address
+ping: sendto: Can't assign requested address
+ping: sendto: Can't assign requested address
+ping: sendto: Can't assign requested address
+ping: sendto: Can't assign requested address
+ping: sendto: Can't assign requested address
+ping: sendto: Can't assign requested address
+ping: sendto: Can't assign requested address
+ping: sendto: Can't assign requested address
+ping: sendto: Can't assign requested address
+ping: sendto: Can't assign requested address
+ping: sendto: Can't assign requested address
+ping: sendto: Can't assign requested address
+ping: sendto: Can't assign requested address
+ping: sendto: Can't assign requested address
+ping: sendto: Can't assign requested address
+ping: sendto: Can't assign requested address
+ping: sendto: Can't assign requested address
+ping: sendto: Can't assign requested address
+ping: sendto: Can't assign requested address
+ping: sendto: Can't assign requested address
+ping: sendto: Can't assign requested address
+ping: sendto: Can't assign requested address
+ping: sendto: Can't assign requested address
+ping: sendto: Can't assign requested address
+Connection timed out during banner exchange
+FIX fpair1 switch PING after_healthy_s=348 5 packets transmitted, 5 packets received, 0% packet loss
+  0  Online           Testing  38         0       30      9      3    1023       28          0
+  0  Online           Testing  37         0       32     26     16    1023       28          0
+FIX fsingle1 switch n1 healthy_s=1182 longest_console_gap_s=543 healthy running exit=0 restarts=0
+FIX fsingle1 switch n1 retry_prompts=0 daemon_msg=1
+FIX fsingle1 switch n1 vm_starts=1 running healthy restarts=0
+Junos: 26.2R1.7
+                     Temp  CPU Utilization (%)   CPU Utilization (%)  Memory    Utilization (%)
+Slot State            (C)  Total  Interrupt      1min   5min   15min  DRAM (MB) Heap     Buffer
+  0  Online           Testing  24         0       19      5      1    1023       28          0
+  1  Empty           
+  2  Empty           
+  3  Empty           
+  4  Empty           
+  5  Empty           
+  6  Empty           
+  7  Empty           
+  8  Empty           
+  9  Empty           
+ 10  Empty           
+ 11  Empty           

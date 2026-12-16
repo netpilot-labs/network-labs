@@ -1,0 +1,128 @@
+host 8 vCPU model name	: Intel(R) Xeon(R) CPU @ 2.80GHz 7.0.0-1021-gcp clab 0.83.0 docker 27.5.1
+boxen dd3f50f61700f3cc99a412a697a460826d36ce6b
+PACKAGE rc=0 seconds=1560
+example/boxen-juniper_vjunos-router   26.2R1.7   33e498459f31   16 seconds ago   3.34GB
+RES single1 router n1 healthy_s=841 longest_console_gap_s=355 healthy running exit=0 restarts=0
+RES single1 router n1 vm_starts=1 running healthy restarts=0
+Junos: 26.2R1.7
+                     Temp  CPU Utilization (%)   CPU Utilization (%)  Memory    Utilization (%)
+Slot State            (C)  Total  Interrupt      1min   5min   15min  DRAM (MB) Heap     Buffer
+  0  Present          Testing
+  1  Empty           
+  2  Empty           
+  3  Empty           
+  4  Empty           
+  5  Empty           
+  6  Empty           
+  7  Empty           
+  8  Empty           
+  9  Empty           
+ 10  Empty           
+ 11  Empty           
+RES pair1 router n2 EXITED at_s=961 gap=417 unhealthy exited exit=1 restarts=0
+  │ 
+  │ root@boxen-vjunos:~ # 
+13:14:29 DEBUG console output
+  content=
+  │ 
+  │ 
+  │ 
+
+13:14:36 DEBUG console output content="could not open user interface connection: management "
+13:14:36 DEBUG console output
+  content=
+  │ daemon not responding
+  │ 
+  │ Retry connection attempts ? [yes,no] (yes) 
+13:17:29 ERROR received error from run process, exiting error="run process step 3 (readUntil): errBoxen: read until timeout expired"
+RES pair1 router n1 healthy_s=997 longest_console_gap_s=386 healthy running exit=0 restarts=0
+RES pair1 router n1 vm_starts=1 running healthy restarts=0
+Junos: 26.2R1.7
+                     Temp  CPU Utilization (%)   CPU Utilization (%)  Memory    Utilization (%)
+Slot State            (C)  Total  Interrupt      1min   5min   15min  DRAM (MB) Heap     Buffer
+  0  Present          Testing
+  1  Empty           
+  2  Empty           
+  3  Empty           
+  4  Empty           
+  5  Empty           
+  6  Empty           
+  7  Empty           
+  8  Empty           
+  9  Empty           
+ 10  Empty           
+ 11  Empty           
+admin@n1# commit and-quit 
+commit complete
+RES pair1 router n2 vm_starts=1 exited unhealthy restarts=0
+RES single2 router n1 EXITED at_s=882 gap=360 unhealthy exited exit=1 restarts=0
+  │ 
+  │ root@boxen-vjunos:~ # 
+13:32:49 DEBUG console output
+  content=
+  │ 
+  │ 
+  │ 
+
+13:32:55 DEBUG console output content="could not open user interface"
+13:32:55 DEBUG console output
+  content=
+  │  connection: management daemon not responding
+  │ 
+  │ Retry connection attempts ? [yes,no] (yes) 
+13:35:48 ERROR received error from run process, exiting error="run process step 3 (readUntil): errBoxen: read until timeout expired"
+RES single2 router n1 vm_starts=1 exited unhealthy restarts=0
+RES pair2 router n2 healthy_s=941 longest_console_gap_s=386 healthy running exit=0 restarts=0
+RES pair2 router n1 EXITED at_s=971 gap=417 unhealthy exited exit=1 restarts=0
+  content=
+  │ 
+
+13:50:22 DEBUG console output
+  content=
+  │ 
+  │ 
+
+13:50:30 DEBUG console output
+  content=
+  │ could not open user interface connection: management daemon not responding
+  │ 
+  │ Retry conne
+13:50:30 DEBUG console output content="ction attempts ? [yes,no] (yes) "
+13:53:22 ERROR received error from run process, exiting error="run process step 3 (readUntil): errBoxen: read until timeout expired"
+RES pair2 router n1 vm_starts=1 exited unhealthy restarts=0
+RES pair2 router n2 vm_starts=1 running healthy restarts=0
+Junos: 26.2R1.7
+                     Temp  CPU Utilization (%)   CPU Utilization (%)  Memory    Utilization (%)
+Slot State            (C)  Total  Interrupt      1min   5min   15min  DRAM (MB) Heap     Buffer
+  0  Online           Testing  27         0       19      4      1    1023       28          0
+  1  Empty           
+  2  Empty           
+  3  Empty           
+  4  Empty           
+  5  Empty           
+  6  Empty           
+  7  Empty           
+  8  Empty           
+  9  Empty           
+ 10  Empty           
+ 11  Empty           
+admin@n2# commit and-quit 
+commit complete
+RES single3 router n1 healthy_s=984 longest_console_gap_s=391 healthy running exit=0 restarts=0
+RES single3 router n1 vm_starts=1 running healthy restarts=0
+Junos: 26.2R1.7
+                     Temp  CPU Utilization (%)   CPU Utilization (%)  Memory    Utilization (%)
+Slot State            (C)  Total  Interrupt      1min   5min   15min  DRAM (MB) Heap     Buffer
+  0  Present          Testing
+  1  Empty           
+  2  Empty           
+  3  Empty           
+  4  Empty           
+  5  Empty           
+  6  Empty           
+  7  Empty           
+  8  Empty           
+  9  Empty           
+ 10  Empty           
+ 11  Empty           
+ALLDONE

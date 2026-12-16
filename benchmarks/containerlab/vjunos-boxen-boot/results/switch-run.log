@@ -1,0 +1,136 @@
+host 8 vCPU model name	: Intel(R) Xeon(R) CPU @ 2.80GHz 7.0.0-1021-gcp clab 0.83.0 docker 27.5.1
+boxen dd3f50f61700f3cc99a412a697a460826d36ce6b
+PACKAGE rc=0 seconds=1866
+example/boxen-juniper_vjunos-switch   26.2R1.7   9c7c6f5a8f62   18 seconds ago   3.95GB
+RES single1 switch n1 EXITED at_s=1146 gap=558 unhealthy exited exit=1 restarts=0
+13:07:01 DEBUG console output
+  content=
+  │ 
+
+13:07:01 DEBUG console output
+  content=
+  │ 
+  │ 
+
+13:07:07 DEBUG console output
+  content=
+  │ could not open user interface connection: management daemon not responding
+  │ 
+  │ Retry connection attempts ? [yes,no] (yes) 
+13:10:01 ERROR received error from run process, exiting error="run process step 3 (readUntil): errBoxen: read until timeout expired"
+RES single1 switch n1 vm_starts=1 exited unhealthy restarts=0
+RES pair1 switch n2 healthy_s=1122 longest_console_gap_s=603 healthy running exit=0 restarts=0
+RES pair1 switch n1 healthy_s=1213 longest_console_gap_s=607 healthy running exit=0 restarts=0
+RES pair1 switch n1 vm_starts=1 running healthy restarts=0
+Junos: 26.2R1.7
+                     Temp  CPU Utilization (%)   CPU Utilization (%)  Memory    Utilization (%)
+Slot State            (C)  Total  Interrupt      1min   5min   15min  DRAM (MB) Heap     Buffer
+  0  Present          Absent
+  1  Empty           
+  2  Empty           
+  3  Empty           
+  4  Empty           
+  5  Empty           
+  6  Empty           
+  7  Empty           
+  8  Empty           
+  9  Empty           
+ 10  Empty           
+ 11  Empty           
+admin@n1# commit and-quit 
+commit complete
+RES pair1 switch n2 vm_starts=1 running healthy restarts=0
+Junos: 26.2R1.7
+                     Temp  CPU Utilization (%)   CPU Utilization (%)  Memory    Utilization (%)
+Slot State            (C)  Total  Interrupt      1min   5min   15min  DRAM (MB) Heap     Buffer
+  0  Online           Testing  26         0       24     14      6    1023       28          0
+  1  Empty           
+  2  Empty           
+  3  Empty           
+  4  Empty           
+  5  Empty           
+  6  Empty           
+  7  Empty           
+  8  Empty           
+  9  Empty           
+ 10  Empty           
+ 11  Empty           
+admin@n2# commit and-quit 
+commit complete
+ping: sendto: Can't assign requested address
+ping: sendto: Can't assign requested address
+ping: sendto: Can't assign requested address
+ping: sendto: Can't assign requested address
+ping: sendto: Can't assign requested address
+RES pair1 switch PING 5 packets transmitted, 0 packets received, 100% packet loss
+RES single2 switch n1 EXITED at_s=1105 gap=562 unhealthy exited exit=1 restarts=0
+  │ 
+  │ root@boxen-vjunos:~ # 
+13:50:42 DEBUG console output
+  content=
+  │ 
+  │ 
+  │ 
+
+13:50:48 DEBUG console output
+  content=
+  │ could not open user interface connection: management daemon not responding
+  │ 
+  │ Retry connectio
+13:50:49 DEBUG console output content="n attempts ? [yes,no] (yes) "
+13:53:42 ERROR received error from run process, exiting error="run process step 3 (readUntil): errBoxen: read until timeout expired"
+RES single2 switch n1 vm_starts=1 exited unhealthy restarts=0
+RES pair2 switch n1 healthy_s=1111 longest_console_gap_s=562 healthy running exit=0 restarts=0
+RES pair2 switch n2 EXITED at_s=1254 gap=639 unhealthy exited exit=1 restarts=0
+  content=
+  │ 
+
+14:12:57 DEBUG console output
+  content=
+  │ 
+  │ 
+
+14:13:04 DEBUG console output content="could not open user interface connection: management daemon not "
+14:13:04 DEBUG console output
+  content=
+  │ responding
+  │ 
+  │ Retry connection attempts ? [yes,no] (yes) 
+14:15:56 ERROR received error from run process, exiting error="run process step 3 (readUntil): errBoxen: read until timeout expired"
+RES pair2 switch n1 vm_starts=1 running healthy restarts=0
+Junos: 26.2R1.7
+                     Temp  CPU Utilization (%)   CPU Utilization (%)  Memory    Utilization (%)
+Slot State            (C)  Total  Interrupt      1min   5min   15min  DRAM (MB) Heap     Buffer
+  0  Online           Testing  24         0       18      4      1    1023       28          0
+  1  Empty           
+  2  Empty           
+  3  Empty           
+  4  Empty           
+  5  Empty           
+  6  Empty           
+  7  Empty           
+  8  Empty           
+  9  Empty           
+ 10  Empty           
+ 11  Empty           
+admin@n1# commit and-quit 
+commit complete
+RES pair2 switch n2 vm_starts=1 exited unhealthy restarts=0
+RES single3 switch n1 EXITED at_s=1233 gap=639 unhealthy exited exit=1 restarts=0
+  │ 
+  │ root@boxen-vjunos:~ # 
+14:35:16 DEBUG console output
+  content=
+  │ 
+  │ 
+  │ 
+
+14:35:22 DEBUG console output
+  content=
+  │ could not open user interface connection: management daemon not responding
+  │ 
+  │ Retry conne
+14:35:22 DEBUG console output content="ction attempts ? [yes,no] (yes) "
+14:38:16 ERROR received error from run process, exiting error="run process step 3 (readUntil): errBoxen: read until timeout expired"
+RES single3 switch n1 vm_starts=1 exited unhealthy restarts=0
+ALLDONE
