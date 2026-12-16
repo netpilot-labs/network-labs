@@ -21,3 +21,5 @@ Host: Google Cloud `n2-standard-8` (Intel, nested KVM), Ubuntu 24.04, containerl
 Run both as root. They expect the boxen checkout in `/opt/boxen`, your own vJunos qcow2 in `/opt/in`, the changed profiles in `/tmp`, output in `/opt/run.log` and `/opt/run2.log`, and Docker, containerlab, make and sshpass installed. The switch log of `retry.sh` ends after its first single node: we stopped the host there.
 
 The first ping in each stock `pair` run is not a result: it was sent 45 s after the address was set, before the forwarding card was online. `retry.sh` polls for up to 15 minutes instead.
+
+`PING after_healthy_s` counts from the last node turning healthy. The values in `results/` are lower bounds: that run left out the time spent reading logs and setting addresses, which the script now includes.

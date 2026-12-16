@@ -21,7 +21,7 @@ run(){ # run <label> <nodes>
       case "$st" in healthy*) ok[$i]=$el; echo "FIX $id $k n$i healthy_s=$el longest_console_gap_s=${gap[$i]} $st";; *exited*) ok[$i]=x; echo "FIX $id $k n$i EXITED at_s=$el gap=${gap[$i]} $st"; docker logs --tail 15 $c 2>&1;; *) left=1;; esac
     done; [ $left = 1 ] || break; [ $el -lt 3600 ] || { echo "FIX $id $k TIMEOUT 3600"; break; }
   done
-  sleep 60
+  h=$(date +%s); sleep 60
   for i in $(seq $n); do c=clab-b-n$i; docker logs $c > $d/n$i.log 2>&1; echo "FIX $id $k n$i retry_prompts=$(grep -c 'Retry connection attempts ?' $d/n$i.log) daemon_msg=$(grep -c 'daemon not responding' $d/n$i.log)"; docker cp $c:/boxen/run.console.log $d/n$i.console.log >/dev/null 2>&1
     echo "FIX $id $k n$i vm_starts=$(grep -c 'starting vm' $d/n$i.log) $(docker inspect -f '{{.State.Status}} {{.State.Health.Status}} restarts={{.RestartCount}}' $c)"
     [ "${ok[$i]}" = x ] && continue
@@ -29,7 +29,7 @@ run(){ # run <label> <nodes>
     ${L}$ip 'show version | match Junos:' </dev/null; ${L}$ip 'show chassis fpc' </dev/null
     [ $n = 2 ] && printf 'configure\nset interfaces ge-0/0/0 unit 0 family inet address 192.0.2.%s/30\ncommit and-quit\n' $i | ${L}$ip 2>&1 | grep -i -E 'commit|error'
   done
-  if [ $n = 2 ] && [ "${ok[1]}" != x ] && [ "${ok[2]}" != x ]; then ip=$(docker inspect -f '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}' clab-b-n1); p=$(date +%s); while :; do r=$(${L}$ip 'ping 192.0.2.2 count 5' </dev/null | grep -i loss); case "$r" in *" 0% packet loss"*) break;; esac; [ $(( $(date +%s)-p )) -lt 900 ] || break; sleep 10; done; echo "FIX $id $k PING after_healthy_s=$(( $(date +%s)-p+60 )) $r"; for i in 1 2; do ${L}$(docker inspect -f '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}' clab-b-n$i) 'show chassis fpc 0' </dev/null | grep '^  0'; done; fi
+  if [ $n = 2 ] && [ "${ok[1]}" != x ] && [ "${ok[2]}" != x ]; then ip=$(docker inspect -f '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}' clab-b-n1); p=$(date +%s); while :; do r=$(${L}$ip 'ping 192.0.2.2 count 5' </dev/null | grep -i loss); case "$r" in *" 0% packet loss"*) break;; esac; [ $(( $(date +%s)-p )) -lt 900 ] || break; sleep 10; done; echo "FIX $id $k PING after_healthy_s=$(( $(date +%s)-h )) $r"; for i in 1 2; do ${L}$(docker inspect -f '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}' clab-b-n$i) 'show chassis fpc 0' </dev/null | grep '^  0'; done; fi
   containerlab destroy -t $d/b.clab.yml --cleanup > /dev/null 2>&1; sleep 20
 }
 run fpair1 2; run fsingle1 1; run fpair2 2; run fsingle2 1
