@@ -20,7 +20,7 @@ Wait until `edge` reports `healthy` in `sudo containerlab inspect -t mikrotrick-
 sudo docker exec clab-mikrotrick-hardening-out nmap -Pn -sT -p 21,22,23,80,2000,8291,8728,8729 203.0.113.2
 ```
 
-All eight ports answer `open`: FTP, SSH, Telnet, WebFig, the bandwidth test server, WinBox, the API and API-SSL.
+Six ports answer `open`: FTP, Telnet, the bandwidth test server, WinBox, the API and API-SSL. SSH and WebFig read `closed`: containerlab's `mikrotik_chr` kind binds them to its management VRF `mgmt` (on `ether1`), so they never listen on the WAN. On a real router with no firewall rules, they would answer too.
 
 ## 2. Audit
 
@@ -44,18 +44,18 @@ scp harden.rsc admin@clab-mikrotrick-hardening-edge:
 ssh admin@clab-mikrotrick-hardening-edge "/import harden.rsc"
 ```
 
-`harden.rsc` keeps management reachable from the LAN only. It also accepts containerlab's management port `ether1` and network `172.20.20.0/24`, so your SSH session survives: drop that rule and that range on a real router, and replace the default `admin` account.
+`harden.rsc` keeps management reachable from the LAN only: WinBox stays on the main VRF, open to `192.168.88.0/24` only. It also accepts input from containerlab's management VRF (`in-interface=mgmt`; a rule on `ether1` is invalid there, because the port belongs to that VRF), so your SSH session and any new one survive. On a real router, drop that rule, give SSH and WebFig `available-from=192.168.88.0/24` as well, and replace the default `admin` account.
 
 ## 4. Prove it
 
-Run the same scan from `out`: all eight ports read `filtered`. From the LAN, the PC still reaches the outside host and the router:
+Run the same scan from `out`: all eight ports read `filtered`. From the LAN, the PC still reaches the outside host and manages the router over WinBox:
 
 ```bash
 sudo docker exec clab-mikrotrick-hardening-pc1 ping -c 5 203.0.113.1
 sudo docker exec clab-mikrotrick-hardening-pc1 nmap -Pn -sT -p 22,80,8291 192.168.88.1
 ```
 
-Tested with containerlab v0.82.0 and RouterOS 7.24.5 on 2026-11-03: 8 ports open before, all 8 filtered after, 5 of 5 pings and HTTP 200 from the PC, and SSH, WebFig and WinBox open from the LAN.
+Tested on NetPilot (containerlab `mikrotik_chr` kind, management VRF `mgmt`) with RouterOS 7.24.5 on 2026-12-18: 6 ports open and 2 closed before, all 8 filtered after, 5 of 5 pings and HTTP 200 through NAT from the PC, WinBox (8291) open from the LAN, and a new SSH session to the router after the import. SSH (22) and WebFig (80) read `closed` from the LAN: they sit on the management VRF.
 
 ## Build it from one prompt
 
