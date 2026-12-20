@@ -10,6 +10,10 @@ Tested network labs you can copy and deploy: the containerlab topology, the devi
 
 Need a lab for a change, a design review, a certification or a customer demo? Find it below, clone the repo and run one command. Each lab also links to the prompt that builds it in [NetPilot](https://www.netpilot.io), where an AI agent builds the same lab in the browser with nothing to install. All the prompts are in [example-prompts](https://github.com/netpilot-labs/example-prompts).
 
+## Learning track
+
+New to a topic? The [learning track](learning/README.md) puts these labs in order as lessons, each with its video, the image it needs and how to run it: [1 OSPF](learning/README.md#1-ospf-neighbors-up-and-the-one-setting-that-breaks-them) · [2 eBGP](learning/README.md#2-bgp-ebgp-between-three-autonomous-systems) · [3 BGP with two ISPs](learning/README.md#3-bgp-two-isps-and-a-failover-you-time) · [4 VLANs and a redundant gateway](learning/README.md#4-vlans-and-a-redundant-gateway) · [5 NAT and firewall policy](learning/README.md#5-nat-and-firewall-policy) · [6 IPv6](learning/README.md#6-ipv6-addressing-ospfv3-and-bgp-over-ipv6) (coming) · [7 Troubleshooting](learning/README.md#7-troubleshooting-find-and-fix-real-faults) · [8 Wireshark captures](learning/README.md#8-packet-captures-read-ospf-and-bgp-in-wireshark) (coming) · [9 EVPN-VXLAN](learning/README.md#9-data-center-evpn-vxlan-on-a-spine-and-leaves). Studying for the CCNA in Packet Tracer? The free course is in [ccna-packet-tracer-labs](https://github.com/netpilot-labs/ccna-packet-tracer-labs).
+
 ## Find a lab by task
 
 - **Rehearse a network migration before the cutover:** [cisco-to-arista-distribution-swap](multi-vendor/cisco-to-arista-distribution-swap) · [router-swap-control-plane-flood](multi-vendor/router-swap-control-plane-flood)
