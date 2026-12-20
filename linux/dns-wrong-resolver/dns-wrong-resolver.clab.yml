@@ -1,0 +1,38 @@
+# It's always DNS: one LAN where the web server answers by IP and not by name.
+# BR is a Linux bridge; CLIENT, WEB and DNS sit on it in 10.0.0.0/24. DNS runs dnsmasq for the lab domain.
+# The planted fault: CLIENT's resolv.conf points at 10.0.0.54, where nothing listens. The README holds the fix.
+# Made-up network and addresses. One free, public image.
+name: dns-wrong-resolver
+topology:
+  nodes:
+    BR:
+      kind: linux
+      image: ghcr.io/srl-labs/network-multitool:latest
+      exec:
+        - ip link add br0 type bridge
+        - ip link set eth1 master br0
+        - ip link set eth2 master br0
+        - ip link set eth3 master br0
+        - ip link set br0 up
+    CLIENT:
+      kind: linux
+      image: ghcr.io/srl-labs/network-multitool:latest
+      exec:
+        - ip addr add 10.0.0.10/24 dev eth1
+        - sh -c 'printf "search lab\nnameserver 10.0.0.54\n" > /etc/resolv.conf'
+    WEB:
+      kind: linux
+      image: ghcr.io/srl-labs/network-multitool:latest
+      exec:
+        - ip addr add 10.0.0.80/24 dev eth1
+        - sh -c 'echo "hello from web" > /usr/share/nginx/html/index.html'
+    DNS:
+      kind: linux
+      image: ghcr.io/srl-labs/network-multitool:latest
+      exec:
+        - ip addr add 10.0.0.53/24 dev eth1
+        - dnsmasq --no-resolv --no-hosts --bind-interfaces --listen-address=10.0.0.53 --local=/lab/ --host-record=web.lab,10.0.0.80
+  links:
+    - endpoints: ["CLIENT:eth1", "BR:eth1"]
+    - endpoints: ["WEB:eth1", "BR:eth2"]
+    - endpoints: ["DNS:eth1", "BR:eth3"]
