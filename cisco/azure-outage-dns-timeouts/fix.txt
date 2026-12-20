@@ -1,0 +1,12 @@
+! BR-RTR: the change (resolver 1 stays flaky)
+configure terminal
+ ip name-server 10.0.2.53
+ ip domain timeout 1
+end
+! Rollback
+configure terminal
+ no ip name-server 10.0.2.53
+ no ip domain timeout
+end
+! Verify: show hosts summary -> Name servers are 10.0.1.53, 10.0.2.53
+! Then on OFFICE-PC: python3 /root/lookups.py after

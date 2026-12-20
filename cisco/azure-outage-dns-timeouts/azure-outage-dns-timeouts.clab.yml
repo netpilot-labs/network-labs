@@ -1,0 +1,40 @@
+# The Azure outage of 14 December 2026 (DNS, West Europe), seen from a branch: a Cisco router that forwards the office's DNS to one resolver.
+# configs/BR-RTR.txt.partial is the router before the change, from the recorded NetPilot run. fault.txt makes RESOLVER-1 flaky, fix.txt is the change.
+# Made-up network and addresses. Cisco IOL 17.12.1, as in the run.
+name: azure-outage-dns-timeouts
+topology:
+  nodes:
+    BR-RTR:
+      kind: cisco_iol
+      image: vrnetlab/cisco_iol:17.12.1
+      startup-config: configs/BR-RTR.txt.partial
+    OFFICE-PC:
+      kind: linux
+      image: ghcr.io/srl-labs/network-multitool:latest
+      binds:
+        - lookups.py:/root/lookups.py:ro
+      exec:
+        - ip link set eth1 mtu 1500
+        - ip addr add 10.0.10.10/24 dev eth1
+        - ip route add 10.0.0.0/8 via 10.0.10.1
+        - sh -c 'echo nameserver 10.0.10.1 > /etc/resolv.conf'
+    RESOLVER-1:
+      kind: linux
+      image: ghcr.io/srl-labs/network-multitool:latest
+      exec:
+        - ip link set eth1 mtu 1500
+        - ip addr add 10.0.1.53/24 dev eth1
+        - ip route add 10.0.0.0/8 via 10.0.1.1
+        - dnsmasq --no-resolv --no-hosts --listen-address=10.0.1.53 --address=/branch.test/198.51.100.10 --log-queries --log-facility=/tmp/dnsmasq.log
+    RESOLVER-2:
+      kind: linux
+      image: ghcr.io/srl-labs/network-multitool:latest
+      exec:
+        - ip link set eth1 mtu 1500
+        - ip addr add 10.0.2.53/24 dev eth1
+        - ip route add 10.0.0.0/8 via 10.0.2.1
+        - dnsmasq --no-resolv --no-hosts --listen-address=10.0.2.53 --address=/branch.test/198.51.100.10 --log-queries --log-facility=/tmp/dnsmasq.log
+  links:
+    - endpoints: ["BR-RTR:Ethernet0/1", "OFFICE-PC:eth1"]
+    - endpoints: ["BR-RTR:Ethernet0/2", "RESOLVER-1:eth1"]
+    - endpoints: ["BR-RTR:Ethernet0/3", "RESOLVER-2:eth1"]

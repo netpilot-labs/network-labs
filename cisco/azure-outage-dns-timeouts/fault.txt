@@ -1,0 +1,7 @@
+# The fault: RESOLVER-1 drops about half of the DNS queries it gets, the way an unhealthy resolver behaves.
+# Run on RESOLVER-1 (docker exec -it clab-azure-outage-dns-timeouts-RESOLVER-1 sh). The first rule only counts queries.
+command -v iptables >/dev/null || apk add --no-cache iptables
+iptables -A INPUT -p udp --dport 53 -m comment --comment ALL-DNS-IN
+iptables -A INPUT -p udp --dport 53 -m statistic --mode random --probability 0.5 -m comment --comment UNHEALTHY-50PCT -j DROP
+# Counters: iptables -L INPUT -v -n
+# Remove it: iptables -F INPUT
