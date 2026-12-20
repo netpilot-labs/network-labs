@@ -8,7 +8,7 @@ Studying for the CCNA in Cisco Packet Tracer? The free course is in [ccna-packet
 
 **Images.** Each lesson says which image it needs:
 
-- **Free, public:** anyone can pull it. Nokia SR Linux, FRR, SONiC (community VS) and MikroTik RouterOS (CHR).
+- **Free, public:** free for anyone. Nokia SR Linux, FRR and MikroTik RouterOS (CHR) pull on deploy. SONiC (community VS) is a free download you load into Docker once: [Get the image](../sonic/README.md#get-the-image).
 - **Bring your own:** the vendor's software under the vendor's license, never included here. Cisco IOS (IOL), NX-OS and IOS XR, Juniper vJunos and cRPD, Arista cEOS, Fortinet FortiGate. Each vendor's README says where to get the image and how to build it: [Cisco](../cisco), [Juniper](../juniper), [Arista](../arista), [Fortinet](../fortinet).
 
 Where a lesson needs a vendor image, it names a lab on free images that covers the same idea when one exists.
