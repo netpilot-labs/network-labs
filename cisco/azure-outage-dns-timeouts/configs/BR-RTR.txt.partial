@@ -1,0 +1,21 @@
+hostname BR-RTR
+!
+ip domain name lab
+ip name-server 10.0.1.53
+ip dns server
+!
+interface Ethernet0/1
+ description OFFICE-LAN
+ ip address 10.0.10.1 255.255.255.0
+ no shutdown
+!
+interface Ethernet0/2
+ description TO-RESOLVER-1
+ ip address 10.0.1.1 255.255.255.0
+ no shutdown
+!
+interface Ethernet0/3
+ description TO-RESOLVER-2
+ ip address 10.0.2.1 255.255.255.0
+ no shutdown
+!
