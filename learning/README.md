@@ -33,7 +33,7 @@ sudo containerlab destroy -t <lab>.clab.yml --cleanup   # when you are done
 | 3 | [BGP: two ISPs and a failover you time](#3-bgp-two-isps-and-a-failover-you-time) | [dual-isp-bgp-edge-cisco-juniper](../multi-vendor/dual-isp-bgp-edge-cisco-juniper) | bring your own | [watch](https://www.youtube.com/watch?v=8GpKEN1sfLU) |
 | 4 | [VLANs and a redundant gateway](#4-vlans-and-a-redundant-gateway) | [mlag-pair](../arista/mlag-pair) | bring your own | coming |
 | 5 | [NAT and firewall policy](#5-nat-and-firewall-policy) | [fortigate-zones-policy-nat](../fortinet/fortigate-zones-policy-nat) | bring your own (free option) | [watch](https://www.youtube.com/watch?v=NTI95FHN6xo) |
-| 6 | [IPv6: addressing, OSPFv3 and BGP over IPv6](#6-ipv6-addressing-ospfv3-and-bgp-over-ipv6) | coming | | coming |
+| 6 | [IPv6: addressing, OSPFv3 and BGP over IPv6](#6-ipv6-addressing-ospfv3-and-bgp-over-ipv6) | [ipv6-dual-stack-filter-srl-frr](../multi-vendor/ipv6-dual-stack-filter-srl-frr) | free, public | coming |
 | 7 | [Troubleshooting: find and fix real faults](#7-troubleshooting-find-and-fix-real-faults) | [course-lab-planted-faults-cisco-arista](../multi-vendor/course-lab-planted-faults-cisco-arista) | bring your own | [watch](https://www.youtube.com/watch?v=uZ4NeeqMeuk) |
 | 8 | [Packet captures: read OSPF and BGP in Wireshark](#8-packet-captures-read-ospf-and-bgp-in-wireshark) | coming | | coming |
 | 9 | [Data center: EVPN-VXLAN on a spine and leaves](#9-data-center-evpn-vxlan-on-a-spine-and-leaves) | [evpn-l2vni](../sonic/evpn-l2vni) | free, public | coming |
@@ -79,9 +79,11 @@ sudo containerlab destroy -t <lab>.clab.yml --cleanup   # when you are done
 
 ### 6. IPv6: addressing, OSPFv3 and BGP over IPv6
 
-- **Lab:** coming
+- **Lab:** [multi-vendor/ipv6-dual-stack-filter-srl-frr](../multi-vendor/ipv6-dual-stack-filter-srl-frr): a Nokia SR Linux and an FRR router with a host behind each, IPv4 and IPv6 on every link, OSPFv2 and OSPFv3 in area 0, and one silent fault: IPv4 works end to end and IPv6 does not, with the answer key folded.
 - **Video:** coming
-- **Until then:** [multi-vendor/course-lab-planted-faults-cisco-arista](../multi-vendor/course-lab-planted-faults-cisco-arista) runs OSPFv3 and eBGP over IPv6 beside IPv4, with seven IPv6 checks (Cisco IOL and Arista cEOS, bring your own).
+- **Image:** Nokia SR Linux and FRR, free, public.
+- **Run it:** `cd multi-vendor/ipv6-dual-stack-filter-srl-frr && sudo containerlab deploy -t ipv6-dual-stack-filter.clab.yml`, or [the prompt](https://github.com/netpilot-labs/example-prompts/blob/main/troubleshooting/ipv6-fails-ipv4-works-acl-neighbor-discovery.md) in NetPilot.
+- **Next:** [multi-vendor/course-lab-planted-faults-cisco-arista](../multi-vendor/course-lab-planted-faults-cisco-arista) runs OSPFv3 and eBGP over IPv6 beside IPv4, with seven IPv6 checks (Cisco IOL and Arista cEOS, bring your own).
 
 ### 7. Troubleshooting: find and fix real faults
 

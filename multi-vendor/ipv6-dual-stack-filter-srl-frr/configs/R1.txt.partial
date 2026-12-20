@@ -1,0 +1,88 @@
+set / interface ethernet-1/1 admin-state enable
+set / interface ethernet-1/1 subinterface 0 ipv4 admin-state enable
+set / interface ethernet-1/1 subinterface 0 ipv4 address 10.0.12.1/30
+set / interface ethernet-1/1 subinterface 0 ipv6 admin-state enable
+set / interface ethernet-1/1 subinterface 0 ipv6 address 2001:db8:12::1/64
+set / interface ethernet-1/2 admin-state enable
+set / interface ethernet-1/2 subinterface 0 ipv4 admin-state enable
+set / interface ethernet-1/2 subinterface 0 ipv4 address 10.1.1.1/24
+set / interface ethernet-1/2 subinterface 0 ipv6 admin-state enable
+set / interface ethernet-1/2 subinterface 0 ipv6 address 2001:db8:1::1/64
+set / interface system0 admin-state enable
+set / interface system0 subinterface 0 ipv4 admin-state enable
+set / interface system0 subinterface 0 ipv4 address 10.255.0.1/32
+set / interface system0 subinterface 0 ipv6 admin-state enable
+set / interface system0 subinterface 0 ipv6 address 2001:db8:ff::1/128
+set / network-instance default interface ethernet-1/1.0
+set / network-instance default interface ethernet-1/2.0
+set / network-instance default interface system0.0
+set / network-instance default protocols ospf instance v2 version ospf-v2
+set / network-instance default protocols ospf instance v2 admin-state enable
+set / network-instance default protocols ospf instance v2 router-id 10.255.0.1
+set / network-instance default protocols ospf instance v2 area 0.0.0.0 interface ethernet-1/1.0 interface-type point-to-point
+set / network-instance default protocols ospf instance v2 area 0.0.0.0 interface ethernet-1/2.0 passive true
+set / network-instance default protocols ospf instance v2 area 0.0.0.0 interface system0.0 passive true
+set / network-instance default protocols ospf instance v3 version ospf-v3
+set / network-instance default protocols ospf instance v3 address-family ipv6-unicast
+set / network-instance default protocols ospf instance v3 admin-state enable
+set / network-instance default protocols ospf instance v3 router-id 10.255.0.1
+set / network-instance default protocols ospf instance v3 area 0.0.0.0 interface ethernet-1/1.0 interface-type point-to-point
+set / network-instance default protocols ospf instance v3 area 0.0.0.0 interface ethernet-1/2.0 passive true
+set / network-instance default protocols ospf instance v3 area 0.0.0.0 interface system0.0 passive true
+set / acl acl-filter R2-IN-V4 type ipv4 statistics-per-entry true
+set / acl acl-filter R2-IN-V4 type ipv4 entry 10 description icmp
+set / acl acl-filter R2-IN-V4 type ipv4 entry 10 match ipv4 protocol icmp
+set / acl acl-filter R2-IN-V4 type ipv4 entry 10 action accept
+set / acl acl-filter R2-IN-V4 type ipv4 entry 20 description ospf
+set / acl acl-filter R2-IN-V4 type ipv4 entry 20 match ipv4 protocol 89
+set / acl acl-filter R2-IN-V4 type ipv4 entry 20 action accept
+set / acl acl-filter R2-IN-V4 type ipv4 entry 30 description ssh-dst
+set / acl acl-filter R2-IN-V4 type ipv4 entry 30 match ipv4 protocol tcp
+set / acl acl-filter R2-IN-V4 type ipv4 entry 30 match transport destination-port value 22
+set / acl acl-filter R2-IN-V4 type ipv4 entry 30 action accept
+set / acl acl-filter R2-IN-V4 type ipv4 entry 31 description ssh-src
+set / acl acl-filter R2-IN-V4 type ipv4 entry 31 match ipv4 protocol tcp
+set / acl acl-filter R2-IN-V4 type ipv4 entry 31 match transport source-port value 22
+set / acl acl-filter R2-IN-V4 type ipv4 entry 31 action accept
+set / acl acl-filter R2-IN-V4 type ipv4 entry 40 description bgp-dst
+set / acl acl-filter R2-IN-V4 type ipv4 entry 40 match ipv4 protocol tcp
+set / acl acl-filter R2-IN-V4 type ipv4 entry 40 match transport destination-port value 179
+set / acl acl-filter R2-IN-V4 type ipv4 entry 40 action accept
+set / acl acl-filter R2-IN-V4 type ipv4 entry 41 description bgp-src
+set / acl acl-filter R2-IN-V4 type ipv4 entry 41 match ipv4 protocol tcp
+set / acl acl-filter R2-IN-V4 type ipv4 entry 41 match transport source-port value 179
+set / acl acl-filter R2-IN-V4 type ipv4 entry 41 action accept
+set / acl acl-filter R2-IN-V4 type ipv4 entry 1000 description drop-rest
+set / acl acl-filter R2-IN-V4 type ipv4 entry 1000 action drop
+set / acl acl-filter R2-IN-V6 type ipv6 statistics-per-entry true
+set / acl acl-filter R2-IN-V6 type ipv6 entry 10 description icmp6-echo-request
+set / acl acl-filter R2-IN-V6 type ipv6 entry 10 match ipv6 next-header icmp6
+set / acl acl-filter R2-IN-V6 type ipv6 entry 10 match ipv6 icmp6 type echo-request
+set / acl acl-filter R2-IN-V6 type ipv6 entry 10 action accept
+set / acl acl-filter R2-IN-V6 type ipv6 entry 11 description icmp6-echo-reply
+set / acl acl-filter R2-IN-V6 type ipv6 entry 11 match ipv6 next-header icmp6
+set / acl acl-filter R2-IN-V6 type ipv6 entry 11 match ipv6 icmp6 type echo-reply
+set / acl acl-filter R2-IN-V6 type ipv6 entry 11 action accept
+set / acl acl-filter R2-IN-V6 type ipv6 entry 20 description ospfv3
+set / acl acl-filter R2-IN-V6 type ipv6 entry 20 match ipv6 next-header 89
+set / acl acl-filter R2-IN-V6 type ipv6 entry 20 action accept
+set / acl acl-filter R2-IN-V6 type ipv6 entry 30 description ssh-dst
+set / acl acl-filter R2-IN-V6 type ipv6 entry 30 match ipv6 next-header tcp
+set / acl acl-filter R2-IN-V6 type ipv6 entry 30 match transport destination-port value 22
+set / acl acl-filter R2-IN-V6 type ipv6 entry 30 action accept
+set / acl acl-filter R2-IN-V6 type ipv6 entry 31 description ssh-src
+set / acl acl-filter R2-IN-V6 type ipv6 entry 31 match ipv6 next-header tcp
+set / acl acl-filter R2-IN-V6 type ipv6 entry 31 match transport source-port value 22
+set / acl acl-filter R2-IN-V6 type ipv6 entry 31 action accept
+set / acl acl-filter R2-IN-V6 type ipv6 entry 40 description bgp-dst
+set / acl acl-filter R2-IN-V6 type ipv6 entry 40 match ipv6 next-header tcp
+set / acl acl-filter R2-IN-V6 type ipv6 entry 40 match transport destination-port value 179
+set / acl acl-filter R2-IN-V6 type ipv6 entry 40 action accept
+set / acl acl-filter R2-IN-V6 type ipv6 entry 41 description bgp-src
+set / acl acl-filter R2-IN-V6 type ipv6 entry 41 match ipv6 next-header tcp
+set / acl acl-filter R2-IN-V6 type ipv6 entry 41 match transport source-port value 179
+set / acl acl-filter R2-IN-V6 type ipv6 entry 41 action accept
+set / acl acl-filter R2-IN-V6 type ipv6 entry 1000 description drop-rest
+set / acl acl-filter R2-IN-V6 type ipv6 entry 1000 action drop
+set / acl interface ethernet-1/1.0 input acl-filter R2-IN-V4 type ipv4
+set / acl interface ethernet-1/1.0 input acl-filter R2-IN-V6 type ipv6

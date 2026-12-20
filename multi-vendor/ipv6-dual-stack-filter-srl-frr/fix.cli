@@ -1,0 +1,23 @@
+# The fix, on R1 only (nothing changes on R2 or the hosts). Paste into R1's CLI (sr_cli).
+# Part 1: IPv6 neighbor discovery (135 neighbor solicitation, 136 neighbor advertisement) and packet-too-big.
+#         After it: ping6 to R2 and HOST-A to HOST-B over IPv6 work.
+enter candidate
+set / acl acl-filter R2-IN-V6 type ipv6 entry 5 match ipv6 next-header icmp6 icmp6 type 135
+set / acl acl-filter R2-IN-V6 type ipv6 entry 5 action accept
+set / acl acl-filter R2-IN-V6 type ipv6 entry 6 match ipv6 next-header icmp6 icmp6 type 136
+set / acl acl-filter R2-IN-V6 type ipv6 entry 6 action accept
+set / acl acl-filter R2-IN-V6 type ipv6 entry 7 match ipv6 next-header icmp6 icmp6 type packet-too-big
+set / acl acl-filter R2-IN-V6 type ipv6 entry 7 action accept
+commit now
+# Part 2: the ICMPv6 errors. After it: traceroute -6 from HOST-A shows every hop.
+enter candidate
+set / acl acl-filter R2-IN-V6 type ipv6 entry 8 match ipv6 next-header icmp6 icmp6 type dest-unreachable
+set / acl acl-filter R2-IN-V6 type ipv6 entry 8 action accept
+set / acl acl-filter R2-IN-V6 type ipv6 entry 9 match ipv6 next-header icmp6 icmp6 type time-exceeded
+set / acl acl-filter R2-IN-V6 type ipv6 entry 9 action accept
+set / acl acl-filter R2-IN-V6 type ipv6 entry 12 match ipv6 next-header icmp6 icmp6 type param-problem
+set / acl acl-filter R2-IN-V6 type ipv6 entry 12 action accept
+commit now
+# Check: show arpnd neighbors interface ethernet-1/1 lists 2001:db8:12::2 as reachable,
+#        and traceroute -6 -n 2001:db8:2::10 from HOST-A shows 2001:db8:1::1, 2001:db8:12::2, 2001:db8:2::10.
+# Rollback: enter candidate, delete / acl acl-filter R2-IN-V6 type ipv6 entry <5, 6, 7, 8, 9, 12>, commit now.

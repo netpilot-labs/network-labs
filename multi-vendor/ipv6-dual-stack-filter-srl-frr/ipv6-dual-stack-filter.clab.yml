@@ -1,0 +1,49 @@
+# A dual-stack lab with one silent fault: IPv4 works end to end, IPv6 does not.
+# R1 (Nokia SR Linux) and R2 (FRR) run OSPFv2 and OSPFv3 in area 0; a host sits behind each router.
+# The configs in configs/ are the fault state, as deployed in the recorded NetPilot run. fix.cli holds the fix.
+# Made-up network and addresses. Free, public images only.
+name: ipv6-dual-stack-filter
+topology:
+  nodes:
+    R1:
+      kind: nokia_srlinux
+      image: ghcr.io/nokia/srlinux:25.10.1
+      startup-config: configs/R1.txt.partial
+    R2:
+      kind: frr
+      image: ghcr.io/netpilot-labs/frr:containerlab-10.7.1-np3
+      startup-config: configs/R2.conf
+      exec:
+        - sysctl -w net.ipv6.conf.all.forwarding=1
+        - ip link set dev eth1 mtu 1500
+        - ip link set dev eth2 mtu 1500
+    HOST-A:
+      kind: linux
+      image: ghcr.io/srl-labs/network-multitool:latest
+      exec:
+        - sysctl -w net.ipv6.conf.eth0.accept_ra=0
+        - sh -c "ip -6 route del default dev eth0 || true"
+        - sysctl -w net.ipv6.conf.all.disable_ipv6=0
+        - sysctl -w net.ipv6.conf.eth1.disable_ipv6=0
+        - ip link set eth1 mtu 1500
+        - ip addr add 10.1.1.10/24 dev eth1
+        - ip -6 addr add 2001:db8:1::10/64 dev eth1 nodad
+        - ip route replace default via 10.1.1.1
+        - ip -6 route replace default via 2001:db8:1::1 dev eth1
+    HOST-B:
+      kind: linux
+      image: ghcr.io/srl-labs/network-multitool:latest
+      exec:
+        - sysctl -w net.ipv6.conf.eth0.accept_ra=0
+        - sh -c "ip -6 route del default dev eth0 || true"
+        - sysctl -w net.ipv6.conf.all.disable_ipv6=0
+        - sysctl -w net.ipv6.conf.eth1.disable_ipv6=0
+        - ip link set eth1 mtu 1500
+        - ip addr add 10.2.2.10/24 dev eth1
+        - ip -6 addr add 2001:db8:2::10/64 dev eth1 nodad
+        - ip route replace default via 10.2.2.1
+        - ip -6 route replace default via 2001:db8:2::1 dev eth1
+  links:
+    - endpoints: ["R1:e1-1", "R2:eth1"]
+    - endpoints: ["R1:e1-2", "HOST-A:eth1"]
+    - endpoints: ["R2:eth2", "HOST-B:eth1"]
