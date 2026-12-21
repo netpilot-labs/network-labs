@@ -98,7 +98,6 @@ Changes from the run, for portability: the router's config is a containerlab sta
 - [dns-wrong-resolver](../../linux/dns-wrong-resolver): ping works, the name does not
 - [Microsoft: Azure status history](https://azure.status.microsoft/en-us/status/history/)
 
-<!-- PUBLISH STEP (desk#612, stage 8): add these sections here once each is live:
 ## Video
 
 [Watch the run](https://youtu.be/sFBrvAycwN8)
@@ -106,4 +105,3 @@ Changes from the run, for portability: the router's config is a containerlab sta
 ## Tutorial
 
 [Azure outage: why DNS timed out at the branch](https://www.netpilot.io/blog/azure-outage-dns-timeouts)
--->
