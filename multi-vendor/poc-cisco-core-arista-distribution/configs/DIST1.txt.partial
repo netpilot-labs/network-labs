@@ -1,0 +1,60 @@
+hostname DIST1
+username admin privilege 15 role network-admin secret <set-a-password>
+!
+service routing protocols model multi-agent
+!
+spanning-tree mode mstp
+!
+vlan 10
+   name STORE-A
+!
+vlan 20
+   name STORE-B
+!
+interface Ethernet1/1
+   description to CORE1 Ethernet0/3
+   no switchport
+   ip address 10.0.0.14/30
+   ip ospf network point-to-point
+!
+interface Ethernet1/2
+   description to CORE2 Ethernet0/3
+   no switchport
+   ip address 10.0.0.18/30
+   ip ospf network point-to-point
+!
+interface Ethernet1/3
+   description STORE-A
+   switchport access vlan 10
+   spanning-tree portfast edge
+!
+interface Ethernet1/4
+   description STORE-B
+   switchport access vlan 20
+   spanning-tree portfast edge
+!
+interface Loopback0
+   ip address 10.255.0.4/32
+!
+interface Vlan10
+   description STORE-A gateway
+   ip address 10.10.1.1/24
+!
+interface Vlan20
+   description STORE-B gateway
+   ip address 10.10.2.1/24
+!
+ip routing
+!
+router ospf 1
+   router-id 10.255.0.4
+   passive-interface Loopback0
+   passive-interface Vlan10
+   passive-interface Vlan20
+   network 10.0.0.12/30 area 0.0.0.0
+   network 10.0.0.16/30 area 0.0.0.0
+   network 10.10.1.0/24 area 0.0.0.0
+   network 10.10.2.0/24 area 0.0.0.0
+   network 10.255.0.4/32 area 0.0.0.0
+!
+end

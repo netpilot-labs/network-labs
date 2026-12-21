@@ -1,0 +1,51 @@
+# A pre-sales POC lab: a prospect's Cisco OSPF network with an Arista distribution switch placed inside it.
+# From a recorded NetPilot run on Cisco IOL 17.12.1 and Arista cEOS 4.36.1F.
+name: poc-cisco-core-arista-distribution
+topology:
+  nodes:
+    CORE1:
+      kind: cisco_iol
+      image: vrnetlab/cisco_iol:17.12.1
+      startup-config: configs/CORE1.txt.partial
+    CORE2:
+      kind: cisco_iol
+      image: vrnetlab/cisco_iol:17.12.1
+      startup-config: configs/CORE2.txt.partial
+    EDGE:
+      kind: cisco_iol
+      image: vrnetlab/cisco_iol:17.12.1
+      startup-config: configs/EDGE.txt.partial
+    DIST1:
+      kind: arista_ceos
+      image: ceos:4.36.1F
+      startup-config: configs/DIST1.txt.partial
+    STORE-A:
+      kind: linux
+      image: ghcr.io/srl-labs/network-multitool:latest
+      exec:
+      - ip link set eth1 mtu 1500
+      - ip addr add 10.10.1.10/24 dev eth1
+      - ip route add 10.0.0.0/8 via 10.10.1.1
+    STORE-B:
+      kind: linux
+      image: ghcr.io/srl-labs/network-multitool:latest
+      exec:
+      - ip link set eth1 mtu 1500
+      - ip addr add 10.10.2.10/24 dev eth1
+      - ip route add 10.0.0.0/8 via 10.10.2.1
+    HQ-SRV:
+      kind: linux
+      image: ghcr.io/srl-labs/network-multitool:latest
+      exec:
+      - ip link set eth1 mtu 1500
+      - ip addr add 10.20.0.10/24 dev eth1
+      - ip route add 10.0.0.0/8 via 10.20.0.1
+  links:
+    - endpoints: ["CORE1:Ethernet0/1", "CORE2:Ethernet0/1"]
+    - endpoints: ["CORE1:Ethernet0/2", "EDGE:Ethernet0/1"]
+    - endpoints: ["CORE2:Ethernet0/2", "EDGE:Ethernet0/2"]
+    - endpoints: ["CORE1:Ethernet0/3", "DIST1:eth1_1"]
+    - endpoints: ["CORE2:Ethernet0/3", "DIST1:eth1_2"]
+    - endpoints: ["EDGE:Ethernet0/3", "HQ-SRV:eth1"]
+    - endpoints: ["DIST1:eth1_3", "STORE-A:eth1"]
+    - endpoints: ["DIST1:eth1_4", "STORE-B:eth1"]
