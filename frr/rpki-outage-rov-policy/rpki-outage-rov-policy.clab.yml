@@ -1,0 +1,78 @@
+# The RPKI outage of 18 November 2026 as an edge router saw it: FRR route origin validation against an RTR cache.
+# EDGE (FRR, AS 65000) drops Invalid and accepts Valid and NotFound. UPSTREAM-A (AS 64500) announces 203.0.113.0/24,
+# which has a ROA, and 198.51.100.0/24, which has none. UPSTREAM-B (AS 64666) announces the hijack 203.0.113.0/25.
+# RPKI-CACHE and RPKI-CACHE-2 run StayRTR serving their own copy of vrps.json at /rpki/vrps.json, re-read every 10 s.
+# EDGE starts on RPKI-CACHE only. RPKI-CACHE-2 is the backup the third step adds.
+# Configs from the recorded NetPilot run. Made-up network, documentation addresses. Free, public images only.
+name: rpki-outage-rov-policy
+topology:
+  nodes:
+    EDGE:
+      kind: frr
+      image: ghcr.io/netpilot-labs/frr:containerlab-10.7.1-np3
+      startup-config: configs/EDGE.frr.conf
+      exec:
+        # bgpd starts without its RPKI module: load it, restart bgpd and load the config again
+        - sed -i 's/^bgpd_options=.*/bgpd_options="   -A 127.0.0.1 -M rpki"/' /etc/frr/daemons
+        - sh -c "/usr/lib/frr/watchfrr.sh restart bgpd"
+        - sh -c "sleep 3 && vtysh -b"
+    UPSTREAM-A:
+      kind: frr
+      image: ghcr.io/netpilot-labs/frr:containerlab-10.7.1-np3
+      startup-config: configs/UPSTREAM-A.frr.conf
+    UPSTREAM-B:
+      kind: frr
+      image: ghcr.io/netpilot-labs/frr:containerlab-10.7.1-np3
+      startup-config: configs/UPSTREAM-B.frr.conf
+    RPKI-CACHE:
+      kind: linux
+      image: rpki/stayrtr:v0.6.4
+      user: root
+      binds:
+        - vrps.json:/lab/vrps.json:ro
+      entrypoint: /bin/sh
+      cmd: -c "mkdir -p /rpki && cp /lab/vrps.json /rpki/vrps.json && exec /stayrtr -bind :3323 -cache /rpki/vrps.json -checktime=false -refresh 10"
+      exec:
+        - ip addr add 10.99.0.2/30 dev eth1
+    RPKI-CACHE-2:
+      kind: linux
+      image: rpki/stayrtr:v0.6.4
+      user: root
+      binds:
+        - vrps.json:/lab/vrps.json:ro
+      entrypoint: /bin/sh
+      cmd: -c "mkdir -p /rpki && cp /lab/vrps.json /rpki/vrps.json && exec /stayrtr -bind :3323 -cache /rpki/vrps.json -checktime=false -refresh 10"
+      exec:
+        - ip addr add 10.99.0.6/30 dev eth1
+    PC1:
+      kind: linux
+      image: ghcr.io/srl-labs/network-multitool:latest
+      exec:
+        - ip link set eth1 mtu 1500
+        - ip addr add 10.10.10.10/24 dev eth1
+        - ip route add 203.0.113.0/24 via 10.10.10.1
+        - ip route add 198.51.100.0/24 via 10.10.10.1
+    SRV-A:
+      kind: linux
+      image: ghcr.io/srl-labs/network-multitool:latest
+      exec:
+        - ip link set eth1 mtu 1500
+        - ip addr add 203.0.113.10/24 dev eth1
+        - ip route add 10.10.10.0/24 via 203.0.113.1
+        - sh -c "echo 'SRV-A behind Upstream A AS64500 - legitimate origin' > /usr/share/nginx/html/index.html"
+    SRV-B:
+      kind: linux
+      image: ghcr.io/srl-labs/network-multitool:latest
+      exec:
+        - ip link set eth1 mtu 1500
+        - ip addr add 203.0.113.10/25 dev eth1
+        - ip route add 10.10.10.0/24 via 203.0.113.1
+        - sh -c "echo 'SRV-B behind Upstream B AS64666 - HIJACKER' > /usr/share/nginx/html/index.html"
+  links:
+    - endpoints: ["EDGE:eth1", "UPSTREAM-A:eth1"]
+    - endpoints: ["EDGE:eth2", "UPSTREAM-B:eth1"]
+    - endpoints: ["EDGE:eth3", "PC1:eth1"]
+    - endpoints: ["EDGE:eth4", "RPKI-CACHE:eth1"]
+    - endpoints: ["EDGE:eth5", "RPKI-CACHE-2:eth1"]
+    - endpoints: ["UPSTREAM-A:eth2", "SRV-A:eth1"]
+    - endpoints: ["UPSTREAM-B:eth2", "SRV-B:eth1"]

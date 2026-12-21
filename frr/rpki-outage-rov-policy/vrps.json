@@ -1,0 +1,7 @@
+{
+  "metadata": { "buildtime": "2026-11-18T00:00:00Z" },
+  "roas": [
+    { "prefix": "203.0.113.0/24", "maxLength": 24, "asn": "AS64500", "ta": "ripe" },
+    { "prefix": "192.0.2.0/24", "maxLength": 24, "asn": "AS64999", "ta": "arin" }
+  ]
+}
