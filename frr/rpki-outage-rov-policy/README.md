@@ -126,7 +126,7 @@ exit
 no route-map RPKI-IN deny 15
 ```
 
-Cloudflare's advice after the outage: keep accepting NotFound, run more than one validator (of different implementations), and stop carrying RPKI state in BGP communities.
+Cloudflare's advice after the outage: keep accepting NotFound and stop carrying RPKI state in BGP communities. It adds that different validator software could help.
 
 ## Tested on
 
@@ -137,7 +137,7 @@ The recorded NetPilot run on 2026-12-21: FRR 10.7.1, StayRTR and network-multito
 | Baseline, drop Invalid | /24 Valid, 198.51.100.0/24 NotFound, /25 Invalid filtered | SRV-A |
 | RIPE ROAs gone, drop Invalid | all NotFound, /25 installed | SRV-B, 3 of 3 |
 | RIPE ROAs gone, strict | every upstream route filtered | nothing, 0 of 3 |
-| Backup cache, after `rpki reset` | /25 Invalid filtered | SRV-A |
+| Backup cache, after `rpki reset` and the soft clear | /25 Invalid filtered | SRV-A |
 
 In the run, after the first cache was stopped EDGE did not move to the backup by itself in 12 minutes or more. `rpki reset` moved it in 5 seconds or less. We did not find the cause, so the steps above use `rpki reset`.
 
