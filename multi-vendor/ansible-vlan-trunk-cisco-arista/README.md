@@ -79,4 +79,4 @@ You bring the Arista cEOS and Cisco IOL images yourself: the [Arista](../../aris
 
 ## Build it from one prompt
 
-[The prompt](https://github.com/netpilot-labs/example-prompts/blob/main/change-validation/ansible-playbook-vlan-trunk-test.md) describes this network and the playbook in plain words, builds it in [NetPilot](https://www.netpilot.io) and runs all five steps.
+[The prompt](https://github.com/netpilot-labs/example-prompts/blob/main/change-validation/ansible-playbook-vlan-trunk-test.md) describes this network and the playbook in plain words, builds it in [NetPilot](https://www.netpilot.io) and runs all five steps. The full run is in [Test Ansible playbooks on Cisco before production](https://www.netpilot.io/blog/test-ansible-playbook-before-production?utm_source=github&utm_medium=organic&utm_campaign=2026-12-test-automation-before-production) · [watch the run](https://www.youtube.com/watch?v=QhnODqxJXPA).

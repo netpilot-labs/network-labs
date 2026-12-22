@@ -91,4 +91,4 @@ You bring the Nexus 9000v image yourself: it is Cisco's software, under Cisco's 
 
 ## Build it from one prompt
 
-[The prompt](https://github.com/netpilot-labs/example-prompts/blob/main/change-validation/terraform-nexus-trunk-test.md) describes this network and the Terraform resource in plain words, builds it in [NetPilot](https://www.netpilot.io) and runs all five steps.
+[The prompt](https://github.com/netpilot-labs/example-prompts/blob/main/change-validation/terraform-nexus-trunk-test.md) describes this network and the Terraform resource in plain words, builds it in [NetPilot](https://www.netpilot.io) and runs all five steps. The full run is in [Terraform on Cisco Nexus: test the plan on a lab](https://www.netpilot.io/blog/test-terraform-network-changes?utm_source=github&utm_medium=organic&utm_campaign=2026-12-test-automation-before-production) · [watch the run from 2:42](https://www.youtube.com/watch?v=QhnODqxJXPA&t=162s).
