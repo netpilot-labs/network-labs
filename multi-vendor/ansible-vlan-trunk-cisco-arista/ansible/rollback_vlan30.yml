@@ -1,0 +1,14 @@
+- name: Roll back to the pre-change state (trunks 10,20 only, no VLAN 30)
+  hosts: core
+  gather_facts: false
+  tasks:
+    - name: Put the trunk allowed list back to 10,20
+      cisco.ios.ios_config:
+        parents: "interface {{ item }}"
+        lines:
+          - switchport trunk allowed vlan 10,20   # YAML list: a plain string with a comma is split into two lines
+      loop: "{{ trunks }}"
+    - name: Remove VLAN 30
+      cisco.ios.ios_config:
+        lines:
+          - no vlan 30

@@ -1,0 +1,28 @@
+hostname ACC1
+!
+vtp mode transparent
+spanning-tree mode rapid-pvst
+!
+vlan 10
+vlan 20
+!
+interface Ethernet0/1
+ description TRUNK-TO-CORE
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+ switchport nonegotiate
+ switchport trunk allowed vlan 10,20
+!
+interface Ethernet0/2
+ description PC10A
+ switchport mode access
+ switchport access vlan 10
+ spanning-tree portfast
+!
+interface Ethernet0/3
+ description PC20A
+ switchport mode access
+ switchport access vlan 20
+ spanning-tree portfast
+!
+end

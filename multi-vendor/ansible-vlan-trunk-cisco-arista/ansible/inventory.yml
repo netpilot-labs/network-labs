@@ -1,0 +1,14 @@
+all:
+  children:
+    core:
+      hosts:
+        CORE:
+          ansible_host: clab-ansible-vlan-trunk-CORE
+          trunks:
+            - Ethernet0/1   # trunk to ACC1 (Cisco IOS)
+            - Ethernet0/2   # trunk to ACC2 (Arista)
+      vars:
+        ansible_connection: ansible.netcommon.network_cli
+        ansible_network_os: cisco.ios.ios
+        ansible_user: admin
+        ansible_password: "{{ lookup('env', 'LAB_SSH_PASS') }}"

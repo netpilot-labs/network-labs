@@ -1,0 +1,46 @@
+# Test a Terraform change on Cisco Nexus before production: two Nexus 9000v switches, one trunk, one host per VLAN on
+# each side. The Terraform files are in terraform/, the pings in checks.sh.
+name: terraform-nexus-trunk
+
+topology:
+  kinds:
+    cisco_n9kv:
+      image: vrnetlab/cisco_n9kv:10.3.10.M
+  nodes:
+    LEAF1:
+      kind: cisco_n9kv
+      startup-config: LEAF1.partial.cfg
+    LEAF2:
+      kind: cisco_n9kv
+      startup-config: LEAF2.partial.cfg
+    H10A:
+      kind: linux
+      image: ghcr.io/srl-labs/network-multitool:latest
+      exec:
+        - ip link set eth1 mtu 1500
+        - ip addr add 10.10.10.11/24 dev eth1
+    H20A:
+      kind: linux
+      image: ghcr.io/srl-labs/network-multitool:latest
+      exec:
+        - ip link set eth1 mtu 1500
+        - ip addr add 10.10.20.11/24 dev eth1
+    H10B:
+      kind: linux
+      image: ghcr.io/srl-labs/network-multitool:latest
+      exec:
+        - ip link set eth1 mtu 1500
+        - ip addr add 10.10.10.12/24 dev eth1
+    H20B:
+      kind: linux
+      image: ghcr.io/srl-labs/network-multitool:latest
+      exec:
+        - ip link set eth1 mtu 1500
+        - ip addr add 10.10.20.12/24 dev eth1
+
+  links:
+    - endpoints: ["LEAF1:Ethernet1/1", "LEAF2:Ethernet1/1"]
+    - endpoints: ["LEAF1:Ethernet1/2", "H10A:eth1"]
+    - endpoints: ["LEAF1:Ethernet1/3", "H20A:eth1"]
+    - endpoints: ["LEAF2:Ethernet1/2", "H10B:eth1"]
+    - endpoints: ["LEAF2:Ethernet1/3", "H20B:eth1"]

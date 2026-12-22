@@ -1,0 +1,23 @@
+hostname CORE
+!
+vtp mode transparent
+spanning-tree mode rapid-pvst
+!
+vlan 10
+vlan 20
+!
+interface Ethernet0/1
+ description TRUNK-TO-ACC1
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+ switchport nonegotiate
+ switchport trunk allowed vlan 10,20
+!
+interface Ethernet0/2
+ description TRUNK-TO-ACC2
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+ switchport nonegotiate
+ switchport trunk allowed vlan 10,20
+!
+end

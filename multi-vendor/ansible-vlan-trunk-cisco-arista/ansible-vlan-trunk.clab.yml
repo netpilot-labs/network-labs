@@ -1,0 +1,50 @@
+# Test an Ansible playbook on Cisco IOS before the change window: CORE trunks to a Cisco and an Arista access switch,
+# one host per VLAN on each side. The playbooks are in ansible/, the four pings in checks.sh.
+name: ansible-vlan-trunk
+topology:
+  nodes:
+    CORE:
+      kind: cisco_iol
+      image: vrnetlab/cisco_iol:L2-17.12.1
+      type: L2
+      startup-config: configs/CORE.txt.partial
+    ACC1:
+      kind: cisco_iol
+      image: vrnetlab/cisco_iol:L2-17.12.1
+      type: L2
+      startup-config: configs/ACC1.txt.partial
+    ACC2:
+      kind: arista_ceos
+      image: ceos:4.36.1F
+      startup-config: configs/ACC2.txt.partial
+    PC10A:
+      kind: linux
+      image: ghcr.io/srl-labs/network-multitool:latest
+      exec:
+      - ip link set eth1 mtu 1500
+      - ip addr add 10.10.10.11/24 dev eth1
+    PC20A:
+      kind: linux
+      image: ghcr.io/srl-labs/network-multitool:latest
+      exec:
+      - ip link set eth1 mtu 1500
+      - ip addr add 10.10.20.11/24 dev eth1
+    PC10B:
+      kind: linux
+      image: ghcr.io/srl-labs/network-multitool:latest
+      exec:
+      - ip link set eth1 mtu 1500
+      - ip addr add 10.10.10.12/24 dev eth1
+    PC20B:
+      kind: linux
+      image: ghcr.io/srl-labs/network-multitool:latest
+      exec:
+      - ip link set eth1 mtu 1500
+      - ip addr add 10.10.20.12/24 dev eth1
+  links:
+    - endpoints: ["CORE:Ethernet0/1", "ACC1:Ethernet0/1"]
+    - endpoints: ["CORE:Ethernet0/2", "ACC2:eth1_1"]
+    - endpoints: ["ACC1:Ethernet0/2", "PC10A:eth1"]
+    - endpoints: ["ACC1:Ethernet0/3", "PC20A:eth1"]
+    - endpoints: ["ACC2:eth1_2", "PC10B:eth1"]
+    - endpoints: ["ACC2:eth1_3", "PC20B:eth1"]

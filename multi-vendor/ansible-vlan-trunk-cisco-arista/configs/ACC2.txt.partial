@@ -1,0 +1,28 @@
+hostname ACC2
+!
+username admin privilege 15 role network-admin secret <set-a-password>
+!
+spanning-tree mode rapid-pvst
+!
+vlan 10
+!
+vlan 20
+!
+interface Ethernet1/1
+   description TRUNK-TO-CORE
+   switchport mode trunk
+   switchport trunk allowed vlan 10,20
+!
+interface Ethernet1/2
+   description PC10B
+   switchport access vlan 10
+   spanning-tree portfast
+!
+interface Ethernet1/3
+   description PC20B
+   switchport access vlan 20
+   spanning-tree portfast
+!
+ip routing
+!
+end

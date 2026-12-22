@@ -1,0 +1,13 @@
+- name: Add VLAN 30 to the access trunks
+  hosts: core
+  gather_facts: false
+  tasks:
+    - name: Create VLAN 30
+      cisco.ios.ios_config:
+        parents: vlan 30
+        lines: name CAMERAS
+    - name: Allow VLAN 30 on the trunks
+      cisco.ios.ios_config:
+        parents: "interface {{ item }}"
+        lines: switchport trunk allowed vlan 30
+      loop: "{{ trunks }}"
