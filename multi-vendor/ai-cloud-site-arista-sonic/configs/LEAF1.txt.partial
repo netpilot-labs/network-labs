@@ -1,0 +1,61 @@
+service routing protocols model multi-agent
+!
+vrf instance VrfCustA
+!
+ip routing
+ip routing vrf VrfCustA
+!
+interface Ethernet1/1
+   description to SPINE1
+   mtu 9100
+   no switchport
+   ip address 10.0.1.1/31
+!
+interface Ethernet1/2
+   description to SPINE2
+   mtu 9100
+   no switchport
+   ip address 10.0.2.1/31
+!
+interface Ethernet1/3
+   description GPU-A1 customer A
+   no switchport
+   vrf VrfCustA
+   ip address 10.1.1.1/24
+!
+interface Loopback0
+   ip address 10.255.1.11/32
+!
+interface Vxlan1
+   vxlan source-interface Loopback0
+   vxlan udp-port 4789
+   vxlan vrf VrfCustA vni 50001
+!
+router bgp 65001
+   router-id 10.255.1.11
+   maximum-paths 2 ecmp 2
+   neighbor 10.0.1.0 remote-as 65000
+   neighbor 10.0.1.0 description SPINE1
+   neighbor 10.0.1.0 bfd
+   neighbor 10.0.1.0 send-community extended
+   neighbor 10.0.2.0 remote-as 65000
+   neighbor 10.0.2.0 description SPINE2
+   neighbor 10.0.2.0 bfd
+   neighbor 10.0.2.0 send-community extended
+   !
+   address-family evpn
+      neighbor 10.0.1.0 activate
+      neighbor 10.0.2.0 activate
+   !
+   address-family ipv4
+      neighbor 10.0.1.0 activate
+      neighbor 10.0.2.0 activate
+      network 10.255.1.11/32
+   !
+   vrf VrfCustA
+      rd 10.255.1.11:50001
+      route-target import evpn 65000:50001
+      route-target export evpn 65000:50001
+      router-id 10.255.1.11
+      redistribute connected
+!
