@@ -96,4 +96,4 @@ Changes from the run, for portability: the configs are the files deployed in the
 
 ## Video
 
-Coming.
+[Watch the fault found and fixed](https://www.youtube.com/watch?v=cfccQehxuDw)

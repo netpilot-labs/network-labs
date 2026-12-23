@@ -94,4 +94,4 @@ One change made during the run: dnsmasq got `--local=/lab/`. Without it dnsmasq 
 
 ## Video
 
-Coming.
+[Watch the three commands](https://www.youtube.com/shorts/k5j6m6F80t8)
