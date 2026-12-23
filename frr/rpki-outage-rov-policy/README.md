@@ -50,7 +50,7 @@ cd network-labs/frr/rpki-outage-rov-policy
 sudo containerlab deploy -t rpki-outage-rov-policy.clab.yml
 ```
 
-The routers run on containerlab's `frr` kind (containerlab 0.83 or later). FRR's bgpd starts without its RPKI module, so EDGE's `exec` lines add `-M rpki` to its daemons file, restart bgpd and load the config again. Each cache copies `vrps.json` to `/rpki/vrps.json` at start and serves it with `-checktime=false`, re-reading it every 10 seconds, so editing one cache's file never touches the other cache or your clone.
+The routers run on containerlab's `frr` kind (containerlab 0.83 or later). FRR's bgpd starts without its RPKI module, so EDGE's `exec` lines add `-M rpki` to its daemons file, restart bgpd and load the config again. A route that arrives before the ROA list is accepted as NotFound, so the last `exec` line waits for the list and runs the inbound policy again. Each cache copies `vrps.json` to `/rpki/vrps.json` at start and serves it with `-checktime=false`, re-reading it every 10 seconds, so editing one cache's file never touches the other cache or your clone.
 
 ## Check the baseline
 
@@ -79,6 +79,8 @@ show rpki prefix-table
 clear bgp ipv4 unicast * soft in
 show bgp ipv4 unicast
 ```
+
+If a route shows `u` (unsorted), FRR is still working through the clear: run the last `show` again after a few seconds, here and in the strict policy step.
 
 FRR marks the RPKI state again when the cache changes, but runs the inbound policy again only after the soft clear. Then every route is NotFound, `N*> 203.0.113.0/25` is installed, and PC1's `curl` is answered by SRV-B: longest match takes the customer's traffic to the hijacker.
 
@@ -110,11 +112,15 @@ Replay the outage on RPKI-CACHE, then take it out of service and move EDGE to th
 
 ```bash
 docker stop clab-rpki-outage-rov-policy-RPKI-CACHE
-docker exec clab-rpki-outage-rov-policy-EDGE vtysh -c 'rpki reset' -c 'show rpki cache-connection'
-docker exec clab-rpki-outage-rov-policy-EDGE vtysh -c 'clear bgp ipv4 unicast * soft in' -c 'show bgp ipv4 unicast'
+docker exec clab-rpki-outage-rov-policy-EDGE vtysh -c 'rpki reset'
+sleep 10
+docker exec clab-rpki-outage-rov-policy-EDGE vtysh -c 'show rpki cache-connection'
+docker exec clab-rpki-outage-rov-policy-EDGE vtysh -c 'clear bgp ipv4 unicast * soft in'
+sleep 3
+docker exec clab-rpki-outage-rov-policy-EDGE vtysh -c 'show bgp ipv4 unicast'
 ```
 
-EDGE connects to 10.99.0.6, the /25 is Invalid and filtered again, and PC1 reaches SRV-A. FRR uses one cache at a time: while the first cache stays up serving a short list, EDGE stays on it. The change ticket from the run:
+EDGE needs a few seconds to connect after `rpki reset`, so the block waits 10. It connects to 10.99.0.6, the /25 is Invalid and filtered again, and PC1 reaches SRV-A. FRR uses one cache at a time: while the first cache stays up serving a short list, EDGE stays on it. The change ticket from the run:
 
 ```
 rpki
