@@ -155,10 +155,8 @@ These files were deployed whole with containerlab 0.83.0 on 2026-12-21 and every
 
 [RPKI outage: when Invalid BGP routes came back, rebuilt on FRR](https://www.netpilot.io/blog/rpki-outage-invalid-routes-came-back?utm_source=github&utm_medium=organic&utm_campaign=2026-12-news-rpki-outage)
 
-<!-- PUBLISH STEP (desk#657, stage 8): add this section here once the video is live, with its URL:
 ## Video
 
-[Watch the run](https://youtu.be/VIDEO_ID)
--->
+[Watch the run](https://youtu.be/NwQMC61Cyl0)
 
 [Open in NetPilot →](https://app.netpilot.io/?utm_source=github&utm_medium=organic&utm_campaign=2026-12-news-rpki-outage&prompt=On%2018%20November%20the%20RIPE%20NCC%20published%20its%20renewed%20RPKI%20trust%20anchor%20certificate%20about%2015%20minutes%20before%20it%20became%20valid.%20Cloudflare%20and%20the%20RIPE%20NCC%20say%20some%20validators%20rejected%20it%2C%20everything%20under%20RIPE%20dropped%20out%20of%20validation%2C%20thousands%20of%20Invalid%20prefixes%20became%20visible%20again%20and%20some%20Valid%20prefixes%20disappeared%20for%20networks%20that%20drop%20NotFound.%20Recreate%20what%20an%20edge%20router%20saw.%20Build%20an%20FRR%20edge%20router%20with%20route%20origin%20validation%20against%20an%20RTR%20cache%20%28StayRTR%20serving%20a%20ROA%20file%20you%20can%20edit%29%2C%20and%20two%20upstream%20FRR%20routers.%20Upstream%20A%20announces%20a%20customer%20prefix%20203.0.113.0%2F24%20from%20AS%2064500%2C%20which%20has%20a%20ROA%20with%20maxLength%2024.%20Upstream%20B%20announces%20203.0.113.0%2F25%20from%20AS%2064666%2C%20a%20hijack.%20Add%20one%20more%20prefix%20with%20no%20ROA.%20Put%20a%20Linux%20host%20behind%20the%20edge%20and%20a%20server%20at%20203.0.113.10%20behind%20each%20upstream%20that%20answers%20with%20its%20own%20name.%20Apply%20the%20policy%20most%20operators%20run%3A%20drop%20Invalid%2C%20accept%20Valid%20and%20NotFound.%20Show%20the%20RPKI%20state%20of%20each%20prefix%2C%20the%20BGP%20table%20and%20which%20server%20the%20host%20reaches.)
