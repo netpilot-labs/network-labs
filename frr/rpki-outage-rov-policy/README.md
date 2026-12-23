@@ -50,7 +50,7 @@ cd network-labs/frr/rpki-outage-rov-policy
 sudo containerlab deploy -t rpki-outage-rov-policy.clab.yml
 ```
 
-The routers run on containerlab's `frr` kind (containerlab 0.83 or later). FRR's bgpd starts without its RPKI module, so EDGE's `exec` lines add `-M rpki` to its daemons file, restart bgpd and load the config again. A route that arrives before the ROA list is accepted as NotFound, so the last `exec` line waits for the list and runs the inbound policy again. Each cache copies `vrps.json` to `/rpki/vrps.json` at start and serves it with `-checktime=false`, re-reading it every 10 seconds, so editing one cache's file never touches the other cache or your clone.
+The routers run on containerlab's `frr` kind (containerlab 0.83 or later). FRR's bgpd starts without its RPKI module, so EDGE's `exec` lines add `-M rpki` to its daemons file, wait until bgpd is up, restart it and load the config again. A route that arrives before the ROA list is accepted as NotFound, so the last `exec` line waits for the list and runs the inbound policy again. Each cache copies `vrps.json` to `/rpki/vrps.json` at start and serves it with `-checktime=false`, re-reading it every 10 seconds, so editing one cache's file never touches the other cache or your clone.
 
 ## Check the baseline
 
