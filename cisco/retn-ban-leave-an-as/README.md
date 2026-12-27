@@ -73,6 +73,10 @@ The recorded NetPilot run on 2026-12-27: Cisco IOL 17.12.1 and network-multitool
 
 [RETN ban: how to prove an AS is out of your BGP paths](https://www.netpilot.io/blog/retn-ban-as-path-filter-default-route?utm_source=github&utm_medium=organic&utm_campaign=2026-12-news-retn-ban): the run step by step, with the output of every check.
 
+## Video
+
+[Watch the filter empty the table and the traceroute still cross AS 9002](https://www.youtube.com/watch?v=NYkHLc4bprw)
+
 ## Related
 
 - [RPKI outage on an FRR edge](../../frr/rpki-outage-rov-policy): the routes a policy lets back in
