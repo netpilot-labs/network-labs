@@ -1,0 +1,62 @@
+# Taking one AS out of your BGP paths: a Cisco edge (EDGE) that peers with a router playing RETN (AS 9002) and buys transit
+# from AS 64500, which peers with AS 9002 too and sends a default route. configs/ is the network before any change, from the
+# recorded NetPilot run of 2026-12-27. changes.txt holds the three changes and the rollback.
+# Made-up network, documentation prefixes and AS numbers except 9002. Cisco IOL 17.12.1, as in the run.
+name: retn-ban-leave-an-as
+topology:
+  nodes:
+    EDGE:
+      kind: cisco_iol
+      image: vrnetlab/cisco_iol:17.12.1
+      startup-config: configs/EDGE.partial.cfg
+    RETN:
+      kind: cisco_iol
+      image: vrnetlab/cisco_iol:17.12.1
+      startup-config: configs/RETN.partial.cfg
+    TRANSIT:
+      kind: cisco_iol
+      image: vrnetlab/cisco_iol:17.12.1
+      startup-config: configs/TRANSIT.partial.cfg
+    CUST-A:
+      kind: cisco_iol
+      image: vrnetlab/cisco_iol:17.12.1
+      startup-config: configs/CUST-A.partial.cfg
+    CUST-B:
+      kind: cisco_iol
+      image: vrnetlab/cisco_iol:17.12.1
+      startup-config: configs/CUST-B.partial.cfg
+    SRV-A:
+      kind: linux
+      image: ghcr.io/srl-labs/network-multitool:latest
+      exec:
+      - ip link set eth1 mtu 1500
+      - ip addr add 203.0.113.10/24 dev eth1
+      - ip route add 192.0.2.0/24 via 203.0.113.1
+      - ip route add 100.64.0.0/16 via 203.0.113.1
+    SRV-B:
+      kind: linux
+      image: ghcr.io/srl-labs/network-multitool:latest
+      exec:
+      - ip link set eth1 mtu 1500
+      - ip addr add 198.51.100.10/24 dev eth1
+      - ip route add 192.0.2.0/24 via 198.51.100.1
+      - ip route add 100.64.0.0/16 via 198.51.100.1
+    PC1:
+      kind: linux
+      image: ghcr.io/srl-labs/network-multitool:latest
+      exec:
+      - ip link set eth1 mtu 1500
+      - ip addr add 192.0.2.10/24 dev eth1
+      - ip route add 203.0.113.0/24 via 192.0.2.1
+      - ip route add 198.51.100.0/24 via 192.0.2.1
+      - ip route add 100.64.0.0/16 via 192.0.2.1
+  links:
+    - endpoints: ["EDGE:Ethernet0/1", "RETN:Ethernet0/1"]
+    - endpoints: ["EDGE:Ethernet0/2", "TRANSIT:Ethernet0/1"]
+    - endpoints: ["TRANSIT:Ethernet0/2", "RETN:Ethernet0/2"]
+    - endpoints: ["RETN:Ethernet0/3", "CUST-A:Ethernet0/1"]
+    - endpoints: ["RETN:Ethernet1/0", "CUST-B:Ethernet0/1"]
+    - endpoints: ["TRANSIT:Ethernet0/3", "CUST-B:Ethernet0/2"]
+    - endpoints: ["CUST-A:Ethernet0/2", "SRV-A:eth1"]
+    - endpoints: ["CUST-B:Ethernet0/3", "SRV-B:eth1"]
+    - endpoints: ["EDGE:Ethernet0/3", "PC1:eth1"]

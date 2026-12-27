@@ -1,0 +1,32 @@
+! All on EDGE, in configuration mode. After each step: show ip bgp, show ip bgp regexp _9002_, show ip cef 203.0.113.10,
+! and the traceroutes from PC1.
+
+! 1. Close the session with AS 9002
+router bgp 64496
+ neighbor 100.64.0.2 shutdown
+
+! 2. Refuse every path that contains AS 9002 from the transit
+ip as-path access-list 20 deny _9002_
+ip as-path access-list 20 permit .*
+router bgp 64496
+ address-family ipv4
+  neighbor 100.64.0.6 filter-list 20 in
+! then: clear ip bgp 100.64.0.6 soft in
+
+! 3. Refuse the transit's default route
+ip prefix-list NO-DEFAULT seq 5 deny 0.0.0.0/0
+ip prefix-list NO-DEFAULT seq 10 permit 0.0.0.0/0 le 32
+router bgp 64496
+ address-family ipv4
+  neighbor 100.64.0.6 prefix-list NO-DEFAULT in
+! then: clear ip bgp 100.64.0.6 soft in
+
+! Rollback
+router bgp 64496
+ no neighbor 100.64.0.2 shutdown
+ address-family ipv4
+  no neighbor 100.64.0.6 filter-list 20 in
+  no neighbor 100.64.0.6 prefix-list NO-DEFAULT in
+no ip as-path access-list 20
+no ip prefix-list NO-DEFAULT
+! then: clear ip bgp 100.64.0.6 soft in
