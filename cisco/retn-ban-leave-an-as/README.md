@@ -35,7 +35,7 @@ sudo containerlab deploy -t retn-ban-leave-an-as.clab.yml
 
 Cisco IOL is a bring your own image: the [Cisco README](..) says how to get and build it. Set your own login before you share the lab. Allow about 5 GiB of memory for the five routers.
 
-Give BGP a minute, then check the baseline. On EDGE (over SSH), `show ip bgp regexp _9002_` lists three paths. From PC1:
+Give BGP two to three minutes after the deploy (IOS waits before it installs its first routes), then check the baseline. On EDGE (over SSH), `show ip bgp regexp _9002_` lists three paths. From PC1:
 
 ```bash
 docker exec clab-retn-ban-leave-an-as-PC1 traceroute -n -q 1 -w 1 -m 8 203.0.113.10
@@ -67,7 +67,7 @@ How it works:
 
 ## Tested on
 
-The recorded NetPilot run on 2026-12-27: Cisco IOL 17.12.1 and network-multitool (the `latest` tag that day). The configs are the ones that run deployed. Changes from the run: the lab name, and the three changes collected in `changes.txt`.
+The recorded NetPilot run on 2026-12-27: Cisco IOL 17.12.1 and network-multitool (the `latest` tag that day). The configs are the ones that run deployed. Changes from the run: the lab name, and the three changes collected in `changes.txt`. This folder was then deployed on its own the same day: every state in the table and the rollback came out the same.
 
 ## Tutorial
 
