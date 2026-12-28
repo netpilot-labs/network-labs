@@ -52,7 +52,7 @@ sudo containerlab destroy -t <lab>.clab.yml --cleanup   # when you are done
 - **Video:** coming
 - **Image:** Arista cEOS, bring your own. Nokia SR Linux and FRR, free, public. On free images only: [sonic/bgp-leaf-spine](../sonic/bgp-leaf-spine), two spines and two leaves with eBGP and ECMP.
 - **Run it:** `cd multi-vendor/ebgp-three-as-arista-nokia-frr && sudo containerlab deploy -t ebgp-three-as.clab.yml`, or [the prompt](https://github.com/netpilot-labs/example-prompts/blob/main/routing/bgp-ebgp-three-as.md) in NetPilot.
-- **Next:** [arista/two-switches](../arista/two-switches) (eBGP between two cEOS switches).
+- **Next:** [arista/two-switches](../arista/two-switches) (eBGP between two cEOS switches) and [multi-vendor/bgp-neighbor-three-faults](../multi-vendor/bgp-neighbor-three-faults): the same three systems with both sessions down, three faults to find and the answers folded (Arista cEOS, bring your own, or a version on free images). Its video is coming.
 
 ### 3. BGP: two ISPs and a failover you time
 

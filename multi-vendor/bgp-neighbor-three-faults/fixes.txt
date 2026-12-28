@@ -1,0 +1,23 @@
+# The three fixes, one at a time. Check the session after each one.
+
+# Fault 1, on R2 (Nokia SR Linux): it expects the wrong AS from R1
+enter candidate
+set / network-instance default protocols bgp neighbor 10.1.2.1 peer-as 65001
+commit now
+
+# Fault 2, on R3 (FRR): the neighbor address has two digits swapped
+configure terminal
+router bgp 65003
+no neighbor 10.3.2.1
+neighbor 10.2.3.1 remote-as 65002
+end
+
+# Fault 3, on R3 (FRR): no policy on an eBGP neighbor, so nothing goes in or out (RFC 8212)
+configure terminal
+route-map ALLOW-ALL permit 10
+exit
+router bgp 65003
+address-family ipv4 unicast
+neighbor 10.2.3.1 route-map ALLOW-ALL in
+neighbor 10.2.3.1 route-map ALLOW-ALL out
+end
