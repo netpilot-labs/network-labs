@@ -69,7 +69,7 @@ The recorded NetPilot run on 2026-12-21: Cisco IOL-L2 17.12.1, Arista cEOS 4.36.
 | CORE trunks allow | 10,20 | 30 | 10,20 | 10,20,30 | 10,20,30 |
 | Ansible recap | | changed=2 failed=0 | changed=2 | changed=2 | changed=0 |
 
-Changes from the run, for portability: the lab is renamed from `ansible-vlan30-test-01` to `ansible-vlan-trunk`, the fixed management subnet is dropped, and the lab password in the Arista config is replaced by a placeholder. These edits were not redeployed as a package.
+Changes from the run, for portability: the lab is renamed from `ansible-vlan30-test-01` to `ansible-vlan-trunk`, the fixed management subnet is dropped, and the lab password in the Arista config is replaced by a placeholder. The published files were then deployed on 2026-12-22 with only the Arista password set, and the pings and recaps matched this table.
 
 VLAN 30 is added on CORE only. ACC1 and ACC2 still allow 10 and 20, so carrying VLAN 30 traffic end to end needs the same change there.
 

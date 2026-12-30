@@ -31,6 +31,8 @@ The switches keep containerlab's default login for their kind.
 
 ## The test, step by step
 
+Run it from the machine that hosts the lab, with [Terraform installed](https://developer.hashicorp.com/terraform/install).
+
 Save the starting config on LEAF1 first:
 
 ```
@@ -83,7 +85,7 @@ The recorded NetPilot run on 2026-12-21: Cisco Nexus 9000v, NX-OS 10.3(10), Terr
 | LEAF1 Eth1/1 allows | 10,20 | 30 | 10,20 | 10,20,30 |
 | Plan summary | | 1 to add, 0 to change, 0 to destroy | | then "No changes" |
 
-Changes from the run, for portability: the lab is renamed from `tf-nxos-trunk-01` to `terraform-nexus-trunk` and the fixed management subnet is dropped. These edits were not redeployed as a package.
+Changes from the run, for portability: the lab is renamed from `tf-nxos-trunk-01` to `terraform-nexus-trunk` and the fixed management subnet is dropped. The published files were then deployed on 2026-12-22 with no edits, and the pings and plans matched this table.
 
 ## Get the image
 
