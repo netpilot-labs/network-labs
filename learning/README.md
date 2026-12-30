@@ -29,7 +29,7 @@ sudo containerlab destroy -t <lab>.clab.yml --cleanup   # when you are done
 | # | Lesson | Lab | Image | Video |
 |---|---|---|---|---|
 | 1 | [OSPF: neighbors up, and the one setting that breaks them](#1-ospf-neighbors-up-and-the-one-setting-that-breaks-them) | [ccna-ospf-mtu](../cisco/ccna-ospf-mtu) | bring your own (free option) | [watch](https://www.youtube.com/watch?v=OgvgcCUHu8g) |
-| 2 | [BGP: eBGP between three autonomous systems](#2-bgp-ebgp-between-three-autonomous-systems) | [ebgp-three-as-arista-nokia-frr](../multi-vendor/ebgp-three-as-arista-nokia-frr) | bring your own (free option) | coming |
+| 2 | [BGP: eBGP between three autonomous systems](#2-bgp-ebgp-between-three-autonomous-systems) | [ebgp-three-as-arista-nokia-frr](../multi-vendor/ebgp-three-as-arista-nokia-frr) | bring your own (free option) | [watch](https://www.youtube.com/watch?v=KepXpc5MMjM) |
 | 3 | [BGP: two ISPs and a failover you time](#3-bgp-two-isps-and-a-failover-you-time) | [dual-isp-bgp-edge-cisco-juniper](../multi-vendor/dual-isp-bgp-edge-cisco-juniper) | bring your own | [watch](https://www.youtube.com/watch?v=8GpKEN1sfLU) |
 | 4 | [VLANs and a redundant gateway](#4-vlans-and-a-redundant-gateway) | [mlag-pair](../arista/mlag-pair) | bring your own | coming |
 | 5 | [NAT and firewall policy](#5-nat-and-firewall-policy) | [fortigate-zones-policy-nat](../fortinet/fortigate-zones-policy-nat) | bring your own (free option) | [watch](https://www.youtube.com/watch?v=NTI95FHN6xo) |
@@ -49,10 +49,10 @@ sudo containerlab destroy -t <lab>.clab.yml --cleanup   # when you are done
 ### 2. BGP: eBGP between three autonomous systems
 
 - **Lab:** [multi-vendor/ebgp-three-as-arista-nokia-frr](../multi-vendor/ebgp-three-as-arista-nokia-frr): an Arista, a Nokia and an FRR router, each in its own AS, with loopback reachability end to end.
-- **Video:** coming
+- **Video:** [BGP Neighbor Stuck in Active? 3 Faults on Arista, Nokia and FRR](https://www.youtube.com/watch?v=KepXpc5MMjM), the same three systems with both sessions down
 - **Image:** Arista cEOS, bring your own. Nokia SR Linux and FRR, free, public. On free images only: [sonic/bgp-leaf-spine](../sonic/bgp-leaf-spine), two spines and two leaves with eBGP and ECMP.
 - **Run it:** `cd multi-vendor/ebgp-three-as-arista-nokia-frr && sudo containerlab deploy -t ebgp-three-as.clab.yml`, or [the prompt](https://github.com/netpilot-labs/example-prompts/blob/main/routing/bgp-ebgp-three-as.md) in NetPilot.
-- **Next:** [arista/two-switches](../arista/two-switches) (eBGP between two cEOS switches) and [multi-vendor/bgp-neighbor-three-faults](../multi-vendor/bgp-neighbor-three-faults): the same three systems with both sessions down, three faults to find and the answers folded (Arista cEOS, bring your own, or a version on free images). Its video is coming.
+- **Next:** [arista/two-switches](../arista/two-switches) (eBGP between two cEOS switches) and [multi-vendor/bgp-neighbor-three-faults](../multi-vendor/bgp-neighbor-three-faults): the same three systems with both sessions down, three faults to find and the answers folded (Arista cEOS, bring your own, or a version on free images), the lab in the video.
 
 ### 3. BGP: two ISPs and a failover you time
 

@@ -85,4 +85,4 @@ Both versions were deployed from these files on 2026-12-28 with containerlab 0.8
 
 ## Video
 
-Coming to the [NetPilot YouTube channel](https://www.youtube.com/@NetPilotio).
+[Watch the three faults found and fixed](https://www.youtube.com/watch?v=KepXpc5MMjM)
