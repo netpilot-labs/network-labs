@@ -34,9 +34,11 @@ One step at a time. Look at the pings before the next one.
 **1. Spanning tree root to the Nexus pair**
 
 ```
-NX1(config)# spanning-tree vlan 10,20 priority 0
-NX2(config)# spanning-tree vlan 10,20 priority 4096
+NX1(config)# spanning-tree vlan 10,20 priority 4096
+NX2(config)# spanning-tree vlan 10,20 priority 8192
 ```
+
+CORE1 has 8192, so 4096 is enough to take the root. It also leaves 0 free for the way back.
 
 **2. WAN return path to the Nexus pair**
 
@@ -97,7 +99,19 @@ Start the pings again. Each step waits for the one before it.
 2. VLAN 20: put the HSRP group back, wait until CORE2 is `Active` in `show standby brief`, then take the address off NX2.
 3. VLAN 10: the same, with CORE1 and NX1.
 4. On WAN, set both `ip ospf cost` lines back to 1000.
-5. On both Nexus switches, `no spanning-tree vlan 10,20 priority`.
+5. Spanning tree root: make CORE1 better first, then clear the two Nexus lines, in this order.
+
+```
+CORE1(config)# spanning-tree vlan 10,20 priority 0
+NX1(config)# no spanning-tree vlan 10,20 priority
+NX2(config)# no spanning-tree vlan 10,20 priority
+```
+
+Leave CORE1 at 0. **Never make the current root worse before a better one is in place.** With only the two Nexus lines cleared, or with CORE1 set back to 8192, the switches in this lab can keep passing the old root's announcement around, and a VLAN can be down for a minute or more. One copy we set back to 8192 was still down after 10 minutes.
+
+If that happens, break the loops: shut the trunks on CORE2, NX1 and NX2, wait a few seconds, then bring them back. That recovered our hung copy. To run the move again, destroy the lab and deploy it again.
+
+The commands for steps 2 and 3:
 
 ```
 ! step 2                                   ! step 3
@@ -118,25 +132,23 @@ interface vlan 20                          interface vlan 10
 
 ## Tested on
 
-The recorded NetPilot run on 2026-12-31: Cisco IOL and IOL-L2 17.12.1, Cisco Nexus 9000v NX-OS 10.3(10), and network-multitool (the `latest` tag that day). Pings lost, at five a second:
+Cisco IOL and IOL-L2 17.12.1, Cisco Nexus 9000v NX-OS 10.3(10), and network-multitool (the `latest` tag that day), on 2026-12-31. Three pings, five a second each.
 
-| Step | USER1 to SRV1 | USER1 to WANHOST | SRV1 to WANHOST |
-|---|---|---|---|
-| Over 1: spanning tree root | 10 (2.28 s) | 0 | 9 (2.07 s) |
-| Over 2: WAN path | 0 | 2 (0.61 s) | 1 (0.40 s) |
-| Over 3 to 5, gateways and old links | 0 | 0 | 0 |
-| The whole way back | 0 | 0 | 0 |
+**The whole move and the whole way back, with the commands above.** Two copies of the lab, one run each. The checks passed before the move, after it and after the way back, and the first hop moved from CORE1 and CORE2 to NX1 and NX2 and back.
 
-The move took 137 seconds and the way back 164.
+| Most pings lost on any path | Copy 1 | Copy 2 |
+|---|---|---|
+| The move | 3 | 1 |
+| The way back | 0 | 0 |
 
-**The published files, tested the same day:** deployed with no edits. The checks passed before the move, after it and after the way back, and the first hop moved from CORE1 and CORE2 to NX1 and NX2 and back. The move lost up to 8 pings on a path. The way back lost up to 9, all of them when the spanning tree root was given back.
+**The spanning tree step, twelve times each way.** Each try started from the same state and was watched for more than a minute.
 
-**That step varies, so repeat it.** Twelve times each way, the most pings lost on any of the three paths, at five a second:
-
-| Spanning tree root | 0 or 1 | 3 to 7 | 17 to 20 | 55 to 75 |
+| Most pings lost on any path | 0 | 1 | 2 | 5 |
 |---|---|---|---|---|
-| Over to the Nexus pair | 9 | 0 | 3 | 0 |
-| Back to the old core | 1 | 7 | 0 | 4 |
+| Over to the Nexus pair | 9 | 0 | 2 | 1 |
+| Back to the old core | 11 | 1 | 0 | 0 |
+
+**Why the order matters.** An earlier version of this page moved the root with priorities 0 and 4096 and gave it back by clearing the two Nexus lines. That way back often cost little, but 3 of 12 repeats still had a VLAN down after a minute. The switches showed the old root's announcement still going round, with its cost climbing. This is what these lab images do. It has not been tested on hardware.
 
 ## Get the images
 
