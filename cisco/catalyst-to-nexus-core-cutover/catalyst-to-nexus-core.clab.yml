@@ -1,0 +1,82 @@
+# An old Cisco core (CORE1, CORE2, HSRP) with the new Nexus pair (NX1, NX2) already cabled in beside it. The start configs
+# are the state before the move. The move and the way back are in README.md, the pings in pings.sh, the checks in checks.sh.
+name: catalyst-to-nexus-core
+
+topology:
+  nodes:
+    WAN:
+      kind: cisco_iol
+      image: vrnetlab/cisco_iol:17.12.1
+      startup-config: WAN.partial.cfg
+    CORE1:
+      kind: cisco_iol
+      image: vrnetlab/cisco_iol:L2-17.12.1
+      type: L2
+      startup-config: CORE1.partial.cfg
+    CORE2:
+      kind: cisco_iol
+      image: vrnetlab/cisco_iol:L2-17.12.1
+      type: L2
+      startup-config: CORE2.partial.cfg
+    ACC1:
+      kind: cisco_iol
+      image: vrnetlab/cisco_iol:L2-17.12.1
+      type: L2
+      startup-config: ACC1.partial.cfg
+    ACC2:
+      kind: cisco_iol
+      image: vrnetlab/cisco_iol:L2-17.12.1
+      type: L2
+      startup-config: ACC2.partial.cfg
+    NX1:
+      kind: cisco_n9kv
+      image: vrnetlab/cisco_n9kv:10.3.10.M
+      startup-config: NX1.partial.cfg
+    NX2:
+      kind: cisco_n9kv
+      image: vrnetlab/cisco_n9kv:10.3.10.M
+      startup-config: NX2.partial.cfg
+    USER1:
+      kind: linux
+      image: ghcr.io/srl-labs/network-multitool:latest
+      exec:
+        - ip link set eth1 mtu 1500
+        - ip addr add 10.10.10.10/24 dev eth1
+        - ip route add 10.0.0.0/8 via 10.10.10.1
+        - ip route add 172.16.0.0/12 via 10.10.10.1
+    SRV1:
+      kind: linux
+      image: ghcr.io/srl-labs/network-multitool:latest
+      exec:
+        - ip link set eth1 mtu 1500
+        - ip addr add 10.20.20.10/24 dev eth1
+        - ip route add 10.0.0.0/8 via 10.20.20.1
+        - ip route add 172.16.0.0/12 via 10.20.20.1
+    WANHOST:
+      kind: linux
+      image: ghcr.io/srl-labs/network-multitool:latest
+      exec:
+        - ip link set eth1 mtu 1500
+        - ip addr add 172.16.50.10/24 dev eth1
+        - ip route add 10.0.0.0/8 via 172.16.50.1
+
+  links:
+    - endpoints: ["WAN:Ethernet0/1", "CORE1:Ethernet0/1"]
+    - endpoints: ["WAN:Ethernet0/2", "CORE2:Ethernet0/1"]
+    - endpoints: ["WAN:Ethernet0/3", "NX1:Ethernet1/1"]
+    - endpoints: ["WAN:Ethernet1/0", "NX2:Ethernet1/1"]
+    - endpoints: ["WAN:Ethernet1/1", "WANHOST:eth1"]
+    - endpoints: ["CORE1:Ethernet0/2", "ACC1:Ethernet0/1"]
+    - endpoints: ["CORE1:Ethernet0/3", "ACC2:Ethernet0/1"]
+    - endpoints: ["CORE2:Ethernet0/2", "ACC1:Ethernet0/2"]
+    - endpoints: ["CORE2:Ethernet0/3", "ACC2:Ethernet0/2"]
+    - endpoints: ["CORE1:Ethernet1/0", "CORE2:Ethernet1/0"]
+    - endpoints: ["NX1:Ethernet1/2", "ACC1:Ethernet0/3"]
+    - endpoints: ["NX1:Ethernet1/3", "ACC2:Ethernet0/3"]
+    - endpoints: ["NX2:Ethernet1/2", "ACC1:Ethernet1/0"]
+    - endpoints: ["NX2:Ethernet1/3", "ACC2:Ethernet1/0"]
+    - endpoints: ["NX1:Ethernet1/4", "NX2:Ethernet1/4"]
+    - endpoints: ["NX1:Ethernet1/5", "CORE1:Ethernet1/1"]
+    - endpoints: ["NX2:Ethernet1/5", "CORE2:Ethernet1/1"]
+    - endpoints: ["ACC1:Ethernet1/1", "USER1:eth1"]
+    - endpoints: ["ACC2:Ethernet1/1", "SRV1:eth1"]
