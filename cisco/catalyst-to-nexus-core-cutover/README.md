@@ -89,6 +89,8 @@ interface range Ethernet0/1 - 3
 ./checks.sh          # the first hop is now NX1 and NX2
 ```
 
+Wait about 40 seconds before `checks.sh`, here and after the way back. Run at once, it can still show the old first hop or one failed ping from SRV1.
+
 This Nexus 9000v image has no HSRP, so the gateway address goes onto the Nexus VLAN interface as a secondary address. On your own Nexus switches, plan this step as an HSRP takeover and test it there.
 
 ## The way back
@@ -147,6 +149,8 @@ Cisco IOL and IOL-L2 17.12.1, Cisco Nexus 9000v NX-OS 10.3(10), and network-mult
 |---|---|---|---|---|
 | Over to the Nexus pair | 9 | 0 | 2 | 1 |
 | Back to the old core | 11 | 1 | 0 | 0 |
+
+**The same step on two more copies, six times each way on each.** The way back lost 12 to 18 pings, about 3 seconds, on 7 of the 12 tries, and one ping or none on the other 5. The move over lost 12 at most. It came back by itself every time. Each of those longer losses on the way back was on one path only, to WANHOST. We did not look into why one copy did it on every try. Plan the last step of the way back for a few seconds of loss, not for zero.
 
 **Why the order matters.** An earlier version of this page moved the root with priorities 0 and 4096 and gave it back by clearing the two Nexus lines. That way back often cost little, but 3 of 12 repeats still had a VLAN down after a minute. The switches showed the old root's announcement still going round, with its cost climbing. This is what these lab images do. It has not been tested on hardware.
 
