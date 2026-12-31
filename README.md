@@ -109,4 +109,4 @@ Found a lab that no longer deploys on a newer image, or want a scenario added? O
 
 BSD 3-Clause. The topologies, configs and scripts are by the NetPilot team. Vendor images are not included. NetPilot is not affiliated with or endorsed by Cisco, Juniper, Arista, the SONiC project, MikroTik or the containerlab project. All trademarks belong to their owners.
 
-NetPilot is AI for network engineers: https://www.netpilot.io
+NetPilot is AI for enterprise network engineering: https://www.netpilot.io

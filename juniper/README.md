@@ -47,4 +47,4 @@ sudo containerlab destroy -t jncia-practice.clab.yml --cleanup
 
 ## License
 
-BSD 3-Clause. The topology and configs are by the NetPilot team. NetPilot is AI for network engineers: https://www.netpilot.io
+BSD 3-Clause. The topology and configs are by the NetPilot team. NetPilot is AI for enterprise network engineering: https://www.netpilot.io
