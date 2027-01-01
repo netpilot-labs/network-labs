@@ -8,7 +8,7 @@ containerlab labs on a real FortiGate. They use the `fortinet_fortigate` kind. E
 
 ## Requirements
 
-- containerlab, with Docker on a Linux host with KVM (`/dev/kvm`): the FortiGate is a VM inside the container
+- containerlab, with Docker on a Linux host with KVM (`/dev/kvm`): the FortiGate runs as a VM
 - The FortiGate VM image, which you bring yourself
 - About 2 GiB of memory for the FortiGate
 
@@ -16,7 +16,7 @@ containerlab labs on a real FortiGate. They use the `fortinet_fortigate` kind. E
 
 This repository does not include FortiOS and never will. It is Fortinet's software, under Fortinet's license. Download the FortiGate VM for KVM from Fortinet's support portal, rename the `fortios.qcow2` inside the zip to `fortios-v7.0.9.qcow2` (your version), put it in `vrnetlab/fortinet/fortigate` of [vrnetlab](https://github.com/srl-labs/vrnetlab) and run `make`. That builds `vrnetlab/vr-fortios:7.0.9`, the tag the labs use. For another release, change the `image` line in the topology file.
 
-The VM runs on a 15-day evaluation licence counted from first boot, and every fresh deploy starts a new window. FortiOS 7.0.x forwards traffic without a paid licence, so use a 7.0 build for these labs.
+Use a FortiOS 7.0 image for these labs if you have one. It forwards traffic on a 15-day evaluation licence counted from first boot, and every fresh deploy starts a new window. Fortinet's support portal now lists 7.2.1 and later only. Those need a licence to forward traffic: a paid one, or Fortinet's [free permanent trial](https://docs.fortinet.com/document/fortigate/7.6.0/administration-guide/441460/permanent-trial-mode-for-fortigate-vm) (one firewall per FortiCloud account, with up to 3 interfaces, 3 policies and 3 routes).
 
 ## Run a lab
 

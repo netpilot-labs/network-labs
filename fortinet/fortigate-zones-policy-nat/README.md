@@ -71,7 +71,7 @@ With PC1 pinging, the session shows `act=snat 192.168.10.10:<port>->203.0.113.10
 
 Tested on 2026-11-23 with FortiOS 7.0.9 (`vrnetlab/vr-fortios:7.0.9`). With policy 1 only: PC1 to WEB1 5 of 5, WEB1 to PC1 0 of 3, the session with the NAT address as above, HTTP 200 from PC1. With policy 2 above it: ping 0 of 5 (policy 2 hits 5) and HTTP 200 3 of 3. A full redeploy from these files gave the same result.
 
-The FortiGate VM image runs on a 15-day evaluation licence that starts at first boot, and each fresh deploy starts from the clean image. FortiOS 7.0.x forwards traffic on that licence. Later builds may not.
+FortiOS 7.0 forwards traffic on a 15-day evaluation licence that starts at first boot, and each fresh deploy starts from the clean image. Fortinet's support portal now lists 7.2.1 and later only. Those need a licence to forward traffic: a paid one, or Fortinet's [free permanent trial](https://docs.fortinet.com/document/fortigate/7.6.0/administration-guide/441460/permanent-trial-mode-for-fortigate-vm) (one firewall per FortiCloud account, with up to 3 interfaces, 3 policies and 3 routes).
 
 ## Build it from one prompt
 
