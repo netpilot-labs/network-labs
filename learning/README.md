@@ -80,7 +80,7 @@ sudo containerlab destroy -t <lab>.clab.yml --cleanup   # when you are done
 ### 6. IPv6: addressing, OSPFv3 and BGP over IPv6
 
 - **Lab:** [multi-vendor/ipv6-dual-stack-filter-srl-frr](../multi-vendor/ipv6-dual-stack-filter-srl-frr): a Nokia SR Linux and an FRR router with a host behind each, IPv4 and IPv6 on every link, OSPFv2 and OSPFv3 in area 0, and one silent fault: IPv4 works end to end and IPv6 does not, with the answer key folded.
-- **Video:** [IPv4 Works, IPv6 Doesn't: The Fault on Nokia SR Linux and FRR](https://www.youtube.com/watch?v=cfccQehxuDw)
+- **Video:** [IPv6 Neighbor Discovery Blocked: Why Ping Fails on Nokia SR Linux](https://www.youtube.com/watch?v=cfccQehxuDw)
 - **Image:** Nokia SR Linux and FRR, free, public.
 - **Run it:** `cd multi-vendor/ipv6-dual-stack-filter-srl-frr && sudo containerlab deploy -t ipv6-dual-stack-filter.clab.yml`, or [the prompt](https://github.com/netpilot-labs/example-prompts/blob/main/troubleshooting/ipv6-fails-ipv4-works-acl-neighbor-discovery.md) in NetPilot.
 - **Next:** [multi-vendor/course-lab-planted-faults-cisco-arista](../multi-vendor/course-lab-planted-faults-cisco-arista) runs OSPFv3 and eBGP over IPv6 beside IPv4, with seven IPv6 checks (Cisco IOL and Arista cEOS, bring your own).
